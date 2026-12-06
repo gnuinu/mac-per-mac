@@ -47,7 +47,7 @@
   color: var(--ink);
 }
 
-/* 줄마다 흐릿하게 맺혔다가 또렷해진다. 버거가 떨어져 쌓이는 동안 같이 일어난다. */
+/* 줄마다 흐릿하게 맺혔다가 또렷해진다. 버거가 나타나는 동안 같이 일어난다. */
 .line {
   display: block;
   animation: focus 1100ms var(--ease-out) both;
@@ -157,7 +157,7 @@
 
 .scrollHint {
   position: absolute;
-  bottom: var(--space-5);
+  bottom: var(--space-3);
   left: 50%;
   translate: -50% 0;
   font-size: var(--text-xs);
