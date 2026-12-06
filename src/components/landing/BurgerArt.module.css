@@ -30,8 +30,8 @@
  * --e(0~1)는 히어로가 스크롤에서 뽑아 내려준다.
  */
 .layer {
-  transform: translateY(calc(var(--i) * 58px * var(--e, 0)))
-    rotate(calc(var(--i) * -0.8deg * var(--e, 0)));
+  transform: translateY(calc(var(--i) * 35px * var(--e, 0)))
+    rotate(calc(var(--i) * -0.45deg * var(--e, 0)));
   transform-origin: 320px 354px;
   will-change: transform;
 }
@@ -39,7 +39,7 @@
 /* 첫 화면에서 한 번, 위에서부터 차례로 떨어져 쌓인다. 이 페이지의 유일한 자동 연출이다. */
 .drop {
   animation: drop 900ms var(--ease-spring) both;
-  animation-delay: calc(240ms + (7 - var(--n)) * 70ms);
+  animation-delay: calc(240ms + var(--drop-order) * 70ms);
 }
 
 @keyframes drop {
@@ -86,6 +86,6 @@
 /* 좁은 화면에서는 이름표가 너무 작아지지 않게 조금 키운다. */
 @media (max-width: 40rem) {
   .tagText {
-    font-size: 26px;
+    font-size: 22px;
   }
 }

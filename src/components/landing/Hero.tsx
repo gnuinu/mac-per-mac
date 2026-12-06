@@ -11,7 +11,7 @@ interface Props {
 }
 
 /**
- * 첫 장면. 화면에 꽂힌 채로 스크롤하면 버거가 여덟 겹으로 벌어지고, 제목이
+ * 첫 장면. 화면에 꽂힌 채로 스크롤하면 버거의 재료가 펼쳐지고, 제목이
  * "계산의 기준" 설명으로 바뀐다. 무엇으로 세는지를 먼저 보여 주고 시작하려는 것이다.
  */
 export function Hero({ bigMacPriceKRW, calories, heightCm, onStart }: Props) {

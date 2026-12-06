@@ -5,16 +5,17 @@ import cheese from '../../assets/burger/cheese.webp';
 import lettuce1 from '../../assets/burger/lettuce-1.webp';
 import lettuce2 from '../../assets/burger/lettuce-2.webp';
 import middleBun from '../../assets/burger/middle-bun.webp';
+import onions from '../../assets/burger/onions.webp';
 import patty1 from '../../assets/burger/patty-1.webp';
 import patty2 from '../../assets/burger/patty-2.webp';
+import pickles from '../../assets/burger/pickles.webp';
+import specialSauce from '../../assets/burger/special-sauce.webp';
 import topBun from '../../assets/burger/top-bun.webp';
 import styles from './BurgerArt.module.css';
 
 /**
- * 첫 화면의 실사풍 버거에서 스크롤에 따라 여덟 겹 분해도로 전환한다.
+ * 첫 화면의 실사풍 버거에서 스크롤에 따라 재료 분해도로 전환한다.
  * 겹마다 가운데에서 몇 칸 떨어졌는지 `--i`를 주고, 부모가 `--e`로 벌어지는 정도를 정한다.
- *
- * 브랜드 색이나 로고는 쓰지 않는다. 어느 가게의 것도 아닌 평범한 두 겹 버거다.
  */
 
 const CX = 320;
@@ -34,14 +35,19 @@ interface Layer {
 }
 
 const LAYERS: Layer[] = [
-  { name: '참깨빵', side: 'left', y: 268, width: 318, height: 137, src: topBun },
-  { name: '양상추', side: 'right', y: 324, width: 344, height: 68, src: lettuce1 },
-  { name: '치즈', side: 'left', y: 336, width: 334, height: 59, src: cheese },
-  { name: '패티', side: 'right', y: 360, width: 321, height: 72, src: patty1 },
-  { name: '가운데 빵', side: 'left', y: 390, width: 314, height: 65, src: middleBun },
-  { name: '양상추', side: 'right', y: 404, width: 340, height: 68, src: lettuce2 },
-  { name: '패티', side: 'left', y: 430, width: 325, height: 73, src: patty2 },
-  { name: '아랫빵', side: 'right', y: 474, width: 316, height: 80, src: bottomBun },
+  { name: '참깨빵', side: 'left', y: 264, width: 318, height: 126, src: topBun },
+  { name: '순쇠고기 패티', side: 'right', y: 331, width: 321, height: 60, src: patty1 },
+  { name: '피클', side: 'left', y: 354, width: 240, height: 38, src: pickles },
+  { name: '양상추', side: 'right', y: 369, width: 344, height: 46, src: lettuce1 },
+  { name: '다진 양파', side: 'left', y: 377, width: 246, height: 26, src: onions },
+  { name: '특별한 소스', side: 'right', y: 377, width: 270, height: 29, src: specialSauce },
+  { name: '가운데 빵', side: 'left', y: 393, width: 314, height: 56, src: middleBun },
+  { name: '순쇠고기 패티', side: 'right', y: 424, width: 325, height: 58, src: patty2 },
+  { name: '치즈', side: 'left', y: 447, width: 334, height: 43, src: cheese },
+  { name: '양상추', side: 'right', y: 461, width: 340, height: 43, src: lettuce2 },
+  { name: '다진 양파', side: 'left', y: 467, width: 241, height: 24, src: onions },
+  { name: '특별한 소스', side: 'right', y: 467, width: 268, height: 30, src: specialSauce },
+  { name: '아랫빵', side: 'left', y: 487, width: 316, height: 62, src: bottomBun },
 ];
 
 const MIDDLE = (LAYERS.length - 1) / 2;
@@ -52,7 +58,7 @@ export function BurgerArt({ className }: { className?: string }) {
       className={`${styles.svg} ${className ?? ''}`}
       viewBox="0 -90 640 880"
       role="img"
-      aria-label="참깨빵과 두 장의 패티가 쌓인 버거, 스크롤하면 여덟 겹으로 펼쳐지는 그림"
+      aria-label="빅맥 재료 분해도. 참깨빵, 순쇠고기 패티 두 장, 특별한 소스, 양상추, 치즈 한 장, 피클, 다진 양파."
     >
       <ellipse className={styles.shadow} cx={CX} cy={530} rx={175} ry={20} />
       <g className={styles.assembled}>
@@ -70,15 +76,18 @@ export function BurgerArt({ className }: { className?: string }) {
         {LAYERS.map((layer, index) => ({ layer, index }))
           .reverse()
           .map(({ layer, index }) => {
-            const tagX = layer.side === 'left' ? L - 34 : R + 34;
-            const lineFrom = layer.side === 'left' ? L + 10 : R - 10;
+            const tagX = layer.side === 'left' ? L - 16 : R + 16;
+            const lineFrom = CX + (layer.side === 'left' ? -1 : 1) * (layer.width / 2 - 16);
             return (
               <g
                 key={index}
                 className={styles.layer}
                 style={{ '--i': index - MIDDLE } as CSSProperties}
               >
-                <g className={styles.drop} style={{ '--n': index } as CSSProperties}>
+                <g
+                  className={styles.drop}
+                  style={{ '--drop-order': LAYERS.length - 1 - index } as CSSProperties}
+                >
                   <image
                     href={layer.src}
                     x={CX - layer.width / 2}
