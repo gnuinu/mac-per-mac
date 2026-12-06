@@ -11,6 +11,7 @@ import {
 import type { BigMacResult } from '../domain/types';
 import type { PriceLookupResult } from '../services/priceLookup';
 import { HeightCompare } from './HeightCompare';
+import { RollingNumber } from './RollingNumber';
 import { MetricRow } from './MetricRow';
 import styles from './ResultPanel.module.css';
 
@@ -20,8 +21,6 @@ interface Props {
   bigMacPriceKRW: number;
   result: BigMacResult;
   lookup: PriceLookupResult | null;
-  /** 입력이 요약 바로 접힌 상태. 이름·금액을 그쪽이 이미 말하고 있다. */
-  compact?: boolean;
 }
 
 const SOURCE_BADGE: Record<PriceLookupResult['source'], string | null> = {
@@ -30,13 +29,19 @@ const SOURCE_BADGE: Record<PriceLookupResult['source'], string | null> = {
   estimate: '추정치',
 };
 
+/** "22만 2,807"처럼 길어지면 "개"가 밀려나지 않게 한 단계씩 줄인다. */
+function countSize(text: string): string {
+  if (text.length > 11) return styles.countSmall ?? '';
+  if (text.length > 7) return styles.countMedium ?? '';
+  return '';
+}
+
 export function ResultPanel({
   subject,
   priceKRW,
   bigMacPriceKRW,
   result,
   lookup,
-  compact = false,
 }: Props) {
   const height = formatHeight(result.stackHeightCm);
   const work = formatWorkTime(result.workHours);
@@ -45,7 +50,7 @@ export function ResultPanel({
 
   return (
     <section
-      className={`${styles.wrap} ${compact ? styles.compact : ''}`}
+      className={styles.wrap}
       aria-label="환산 결과"
     >
       <div className={styles.head}>
@@ -62,9 +67,11 @@ export function ResultPanel({
 
       <div>
         <p className={styles.headline}>
-          <span className={`${styles.count} tnum`}>
-            {formatKoreanNumber(result.wholeCount)}
-          </span>
+          {/* 값이 바뀔 때마다 바뀐 자리만 굴러간다. 무엇이 달라졌는지가 눈에 보인다. */}
+          <RollingNumber
+            className={`${styles.count} ${countSize(formatKoreanNumber(result.wholeCount))}`}
+            text={formatKoreanNumber(result.wholeCount)}
+          />
           <span className={styles.countUnit}>개</span>
         </p>
         <p className={styles.scale}>{SCALE_LABELS[result.scale]}</p>

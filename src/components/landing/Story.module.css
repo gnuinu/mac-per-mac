@@ -1,0 +1,232 @@
+/* 이 페이지에서 유일하게 검은 구간. 앞뒤의 밝은 면과 갈라서 "보는 장면"으로 둔다. */
+.story {
+  position: relative;
+  height: calc(var(--steps) * 85vh + 100vh);
+  background: var(--night);
+  color: var(--night-ink);
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: calc(var(--nav-h) + var(--space-5)) var(--space-6) var(--space-6);
+  overflow: hidden;
+}
+
+.text {
+  position: relative;
+  display: grid;
+}
+
+/* 네 장면의 글이 한 칸에 겹쳐 있고, 지금 장면만 떠오른다. */
+.step {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(24px);
+  filter: blur(6px);
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 600ms var(--ease-out),
+    filter 500ms var(--ease-out);
+  pointer-events: none;
+}
+
+.step[data-active='true'] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.heading {
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.body {
+  margin-top: var(--space-4);
+  font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+  line-height: 1.5;
+  color: var(--night-muted);
+  text-wrap: pretty;
+}
+
+/* 장면이 몇 개 중 몇 번째인지. 진짜 순서가 있는 내용이라 진행 막대를 둔다. */
+.progress {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin-top: var(--space-6);
+}
+
+.progress li {
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.18);
+  transition: background 400ms var(--ease-out);
+}
+
+.progress li[data-on='true'] {
+  background: var(--night-ink);
+}
+
+.stage {
+  position: relative;
+  height: min(70vh, 36rem);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-lg);
+  background: radial-gradient(120% 90% at 50% 100%, var(--night-2), var(--night) 70%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  overflow: hidden;
+}
+
+.scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  width: 100%;
+  padding: var(--space-6);
+  animation: arrive 700ms var(--ease-out) both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.value {
+  font-size: clamp(2.6rem, 6.5vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--night-ink);
+}
+
+.visual {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+/* ── 장면 1: 가격표 ─────────────────────────────────────── */
+.tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.glyph {
+  width: clamp(96px, 16vw, 160px);
+  height: auto;
+  color: var(--cheese);
+  filter: drop-shadow(0 0 40px color-mix(in oklab, var(--cheese) 40%, transparent));
+}
+
+.tagName {
+  font-size: var(--text-sm);
+  color: var(--night-muted);
+}
+
+/* ── 장면 2·4: 차오르는 점과 칸 ─────────────────────────── */
+.dotsWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.dots {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: clamp(4px, 0.6vw, 7px);
+  width: min(100%, 26rem);
+}
+
+/*
+ * 스크롤만큼 왼쪽 위부터 차례로 켜진다. --k는 점의 순번(0~1), --sp는 장면 안의
+ * 진행(0~1). 장면 끝에 조금 못 미쳐 다 켜지도록 1.25배로 당긴다.
+ */
+.dot {
+  aspect-ratio: 4 / 3;
+  border-radius: 50% 50% 25% 25% / 60% 60% 40% 40%;
+  background: var(--bun);
+  opacity: clamp(0.12, calc((var(--sp, 0) * 1.25 - var(--k)) * 30), 1);
+  transform: scale(clamp(0.6, calc(0.6 + (var(--sp, 0) * 1.25 - var(--k)) * 20), 1));
+}
+
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  width: min(100%, 22rem);
+}
+
+.block {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: var(--accent-night);
+  opacity: clamp(0.1, calc((var(--sp, 0) * 1.25 - var(--k)) * 30), 1);
+}
+
+.legend {
+  font-size: var(--text-sm);
+  color: var(--night-muted);
+}
+
+/* ── 장면 3: 높이 비교 그림 ──────────────────────────────── */
+.compare {
+  --hc-color: var(--bun);
+  --hc-ground: rgb(255 255 255 / 0.2);
+  --hc-muted: var(--night-muted);
+  --hc-bg: var(--night-2);
+  --hc-height: clamp(140px, 24vh, 220px);
+  align-items: center;
+}
+
+@media (max-width: 54rem) {
+  .sticky {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5);
+    padding-inline: var(--space-5);
+  }
+
+  .stage {
+    height: 100%;
+    max-height: 30rem;
+  }
+
+  .progress {
+    margin-top: var(--space-4);
+  }
+
+  .scene {
+    padding: var(--space-4);
+    gap: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    filter: none;
+  }
+}

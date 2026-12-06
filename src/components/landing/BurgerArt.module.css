@@ -1,0 +1,73 @@
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+
+/*
+ * 겹마다 가운데에서 떨어진 칸 수(--i)만큼 위아래로 벌어진다. 위 겹은 위로,
+ * 아래 겹은 아래로. 살짝 기울여서 손으로 펼쳐 놓은 느낌을 낸다.
+ * --e(0~1)는 히어로가 스크롤에서 뽑아 내려준다.
+ */
+.layer {
+  transform: translateY(calc(var(--i) * 46px * var(--e, 0)))
+    rotate(calc(var(--i) * -0.8deg * var(--e, 0)));
+  transform-origin: 320px 354px;
+  will-change: transform;
+}
+
+/* 첫 화면에서 한 번, 위에서부터 차례로 떨어져 쌓인다. 이 페이지의 유일한 자동 연출이다. */
+.drop {
+  animation: drop 900ms var(--ease-spring) both;
+  animation-delay: calc(240ms + (7 - var(--n)) * 70ms);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-120px);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+.shadow {
+  fill: rgb(0 0 0 / 0.1);
+  filter: blur(6px);
+  transform-origin: 320px 520px;
+  transform: scaleX(calc(1 - var(--e, 0) * 0.4));
+  opacity: calc(1 - var(--e, 0) * 0.8);
+}
+
+/* 이름표는 충분히 벌어진 뒤에야 보인다. 붙어 있을 땐 가리킬 틈이 없다. */
+.tag {
+  opacity: clamp(0, calc((var(--e, 0) - 0.55) * 4), 1);
+}
+
+.tagLine {
+  stroke: var(--rule);
+  stroke-width: 1.5;
+  fill: none;
+}
+
+.tagDot {
+  fill: var(--ink);
+}
+
+.tagText {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 600;
+  fill: var(--ink-2);
+  letter-spacing: -0.02em;
+}
+
+/* 좁은 화면에서는 이름표가 너무 작아지지 않게 조금 키운다. */
+@media (max-width: 40rem) {
+  .tagText {
+    font-size: 26px;
+  }
+}

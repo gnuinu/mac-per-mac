@@ -39,7 +39,7 @@
 
 .value {
   flex-shrink: 0;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   /* 큰 숫자 말고는 위계 앵커가 없었다. 지표 값이 두 번째 앵커가 된다. */
   font-size: var(--text-xl);
   font-weight: var(--weight-value);

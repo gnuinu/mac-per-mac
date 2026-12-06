@@ -33,16 +33,14 @@ const PAD = 96;
  * 라이트 테마로 고정한다. 공유된 이미지가 보는 사람 설정에 따라 달라지면 곤란하다.
  * 값은 tokens.css의 라이트 팔레트와 맞춰둔다 — 한쪽만 바꾸면 카드가 앱과 달라 보인다.
  */
-const PAPER = '#f2f0ea';
-const INK = '#17171a';
-const MUTED = '#8b8a85';
-const RULE = '#e0dcd2';
-const ACCENT = '#146b58';
+const PAPER = '#f5f5f7';
+const INK = '#1d1d1f';
+const MUTED = '#6e6e73';
+const RULE = '#d2d2d7';
+const ACCENT = '#19764a';
 
 const SANS =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
-const MONO =
-  'ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace';
 
 function dashedLine(ctx: CanvasRenderingContext2D, y: number): void {
   ctx.save();
@@ -72,7 +70,7 @@ function metricRow(
   ctx.fillText(label, PAD, y);
   const labelWidth = ctx.measureText(label).width;
 
-  ctx.font = `600 36px ${MONO}`;
+  ctx.font = `600 36px ${SANS}`;
   ctx.fillStyle = INK;
   ctx.textAlign = 'right';
   ctx.fillText(value, WIDTH - PAD, y);
@@ -210,13 +208,13 @@ export function renderCard(input: CardInput): HTMLCanvasElement {
 
   // 주인공: 큰 숫자
   ctx.textAlign = 'left';
-  ctx.font = `700 168px ${MONO}`;
+  ctx.font = `800 168px ${SANS}`;
   ctx.fillStyle = ACCENT;
   const countText = formatKoreanNumber(input.result.wholeCount);
   ctx.fillText(countText, PAD, 400);
 
   const countWidth = ctx.measureText(countText).width;
-  ctx.font = `600 52px ${MONO}`;
+  ctx.font = `600 52px ${SANS}`;
   ctx.fillText('개', PAD + countWidth + 16, 400);
 
   ctx.font = `26px ${SANS}`;
@@ -278,7 +276,7 @@ export function renderCard(input: CardInput): HTMLCanvasElement {
 
   const hidden = whole - drawn;
   if (hidden > 0) {
-    ctx.font = `22px ${MONO}`;
+    ctx.font = `22px ${SANS}`;
     ctx.fillStyle = ACCENT;
     ctx.textAlign = 'right';
     ctx.fillText(`…외 ${formatKoreanNumber(hidden)}개`, WIDTH - PAD, FOOTER_Y);

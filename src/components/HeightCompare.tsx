@@ -20,6 +20,8 @@ interface Props {
   comparison: HeightComparison;
   /** 실제 빅맥 개수. 스택 라벨에 쓴다. */
   burgerCount: number;
+  /** 놓이는 자리에서 색·크기를 바꾸고 싶을 때. --hc-* 변수를 덮어쓴다. */
+  className?: string | undefined;
 }
 
 /*
@@ -109,7 +111,7 @@ function Pixels({
  * 수치만으로는 "18.9km"가 얼마나 높은지 감이 안 오므로, 사람을 눈대중 기준으로
  * 함께 세워 크기를 읽을 수 있게 한다.
  */
-export function HeightCompare({ stackCm, comparison, burgerCount }: Props) {
+export function HeightCompare({ stackCm, comparison, burgerCount, className }: Props) {
   const reducedMotion = useReducedMotion();
   const { landmark, ratio } = comparison;
 
@@ -147,7 +149,7 @@ export function HeightCompare({ stackCm, comparison, burgerCount }: Props) {
   // 스무 배 높이가 되고, 에베레스트 옆에서는 1픽셀도 안 된다. 양쪽 다 그리지 않는다.
   const personH = (PERSON_HEIGHT_CM / tallestCm) * tallestH;
   // 비유 대상이 사람이면 눈대중용 사람을 또 세우지 않는다. 같은 사람이 둘
-      // 서 있으면 "왜 두 명이지"부터 묻게 된다.
+  // 서 있으면 "왜 두 명이지"부터 묻게 된다.
   const showPerson =
     landmark.id !== 'person' && personH >= PERSON_MIN_H && personH <= MAX_H;
 
@@ -178,7 +180,7 @@ export function HeightCompare({ stackCm, comparison, burgerCount }: Props) {
     (showPerson ? personX + placedPerson.w / 2 : cursor) + SIDE_PAD;
 
   return (
-    <figure className={styles.wrap}>
+    <figure className={`${styles.wrap} ${className ?? ''}`}>
       <svg
         className={styles.canvas}
         viewBox={`0 0 ${viewW} ${VIEW_H}`}
