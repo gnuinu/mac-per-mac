@@ -151,7 +151,7 @@
 .art {
   position: absolute;
   inset: calc(var(--nav-h) + 9.5rem) 0 0;
-  transform: translateY(calc((1 - var(--e)) * 16%)) scale(calc(1.12 - var(--e) * 0.24));
+  transform: translateY(calc((1 - var(--e)) * 27%)) scale(calc(1.22 - var(--e) * 0.22));
   transform-origin: 50% 100%;
 }
 
