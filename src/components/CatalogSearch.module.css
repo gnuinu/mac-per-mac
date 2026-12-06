@@ -102,7 +102,7 @@
 
 .price {
   flex-shrink: 0;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
   color: var(--muted);
 }

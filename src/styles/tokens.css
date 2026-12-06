@@ -1,83 +1,86 @@
 /*
  * 디자인 토큰.
  *
- * 방향은 그대로 "가격표 / 영수증 / 계산기" — 강조색은 하나뿐이고 나머지는
- * 무채색이다. 바뀐 건 표현 방식이다: 딱딱한 1px 테두리 대신 헤어라인 링 +
- * 부드러운 그림자로 깊이를 주고, 반경을 키우고, 색 파생은 손으로 고른
- * 알파 헥스 대신 color-mix로 뽑는다.
+ * 방향: 제품 소개 페이지처럼 밝은 회색과 흰 면을 번갈아 쓰고, 이야기 구간 하나만
+ * 검게 둔다. 색은 빅맥의 재료에서 가져왔다 — 구운 빵, 양상추, 치즈, 패티.
+ * 재료색은 그림(히어로의 분해도, 쌓이는 버거)에만 쓰고, 누를 수 있는 것은
+ * 피클색 하나로 통일한다. 그래야 "색 = 눌러도 된다"가 끝까지 지켜진다.
  *
- * 강조색을 바꾸려면 --accent 두 줄(라이트/다크)만 고치면 된다.
+ * 라이트로 고정한다. 장면의 명암이 구간마다 정해져 있어서, 시스템 설정을 따라
+ * 뒤집으면 검은 이야기 구간이 앞뒤와 구분되지 않는다.
  */
 
 :root {
-  /* ── 표면 ────────────────────────────────────────────────── */
-  --paper: #f2f0ea; /* 페이지 바닥 */
-  --surface: #fbfaf7; /* 올라온 카드 */
-  --surface-hi: #ffffff; /* 가장 위 (히어로) */
+  /* ── 면 ──────────────────────────────────────────────────── */
+  --paper: #f5f5f7; /* 회색 면 */
+  --surface: #ffffff; /* 흰 면 */
+  --surface-hi: #ffffff;
+  --night: #000000; /* 이야기 구간 */
+  --night-2: #1c1c1e;
 
-  /* ── 잉크 ────────────────────────────────────────────────── */
-  --ink: #17171a;
-  --ink-2: #55555d; /* 본문 보조 */
-  --muted: #8b8a85; /* 라벨·주석 */
+  /* ── 글자 ────────────────────────────────────────────────── */
+  --ink: #1d1d1f;
+  --ink-2: #424245;
+  --muted: #6e6e73;
+  --night-ink: #f5f5f7;
+  --night-muted: #a1a1a6;
 
   /* ── 선 ──────────────────────────────────────────────────── */
-  --rule: #e0dcd2; /* 점선 구분선 */
-  --hairline: color-mix(in oklab, #17171a 9%, transparent);
+  --rule: #d2d2d7;
+  --hairline: rgb(0 0 0 / 0.08);
 
-  /* ── 강조색 (단 하나) ────────────────────────────────────── */
-  --accent: #146b58;
+  /* ── 누를 수 있는 것: 피클 ───────────────────────────────── */
+  --accent: #19764a;
+  --accent-hi: #138a52;
+  --accent-night: #4fd18b;
   --accent-soft: color-mix(in oklab, var(--accent) 9%, transparent);
   --accent-ring: color-mix(in oklab, var(--accent) 24%, transparent);
-  --accent-line: color-mix(in oklab, var(--accent) 38%, transparent);
-  --accent-glow: transparent; /* 다크에서만 켠다 */
+  --accent-line: color-mix(in oklab, var(--accent) 40%, transparent);
+  --accent-glow: transparent;
 
-  /* ── 깊이: 헤어라인 링 + 겹친 부드러운 그림자 ───────────── */
-  --shadow-sm: 0 0 0 1px var(--hairline), 0 1px 2px -1px rgb(23 23 26 / 0.09);
-  --shadow-md: 0 0 0 1px var(--hairline), 0 2px 6px -3px rgb(23 23 26 / 0.09),
-    0 14px 32px -12px rgb(23 23 26 / 0.14);
+  /* ── 재료 (그림 전용) ────────────────────────────────────── */
+  --bun: #e9a23b;
+  --bun-deep: #c97a22;
+  --sesame: #fff3d1;
+  --lettuce: #69b944;
+  --cheese: #f7c948;
+  --patty: #5a3727;
+  --sauce: #f2dfb8;
+
+  /* ── 깊이 ────────────────────────────────────────────────── */
+  --shadow-sm: 0 0 0 1px var(--hairline);
+  --shadow-md: 0 0 0 1px var(--hairline), 0 30px 60px -30px rgb(0 0 0 / 0.18);
 
   /* ── 격자 ────────────────────────────────────────────────── */
-  /*
-   * 픽셀 스프라이트 한 칸의 크기. 반경과 점선 리더가 전부 이 배수라서,
-   * 8비트 그림과 나머지 UI가 같은 도면 위에 놓인다. 격자의 흔적이 UI에
-   * 하나도 없으면 그림만 다른 규칙을 쓰는 것처럼 튄다.
-   */
   --px: 4px;
 
-  /* ── 반경 — --px의 2·3·4배 ──────────────────────────────── */
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
+  /* ── 반경 — 위계마다 다르게 ─────────────────────────────── */
+  --r-sm: 10px;
+  --r-md: 18px;
+  --r-lg: 28px;
   --r-pill: 999px;
 
-  /* 영수증 점선. 한 칸이 픽셀 한 칸과 같은 크기가 된다. */
   --leader: repeating-linear-gradient(
     to right,
-    var(--rule) 0 var(--px),
-    transparent var(--px) calc(var(--px) * 2)
+    var(--rule) 0 2px,
+    transparent 2px calc(var(--px) * 2)
   );
 
-  /* ── 타이포 ──────────────────────────────────────────────── */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo',
-    'Malgun Gothic', 'Noto Sans KR', sans-serif;
-  /* 숫자가 주인공이므로 등폭 + tabular-nums. 웹폰트는 받지 않는다 —
-     오프라인 동작과 공유 카드 canvas 렌더링이 폰트 로딩을 기다리지 않게. */
-  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, 'JetBrains Mono', Menlo,
-    Consolas, 'Liberation Mono', monospace;
+  /* ── 글꼴 ────────────────────────────────────────────────── */
+  /* 웹폰트는 받지 않는다. 오프라인 동작과 공유 카드 canvas가 폰트를 기다리지 않게. */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Apple SD Gothic Neo',
+    'Pretendard', 'Segoe UI', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
 
-  /*
-   * base와 display 사이가 비어 있어서 큰 숫자 말고는 위계 앵커가 없었다.
-   * xl을 신설해 지표 값이 올라앉을 두 번째 앵커로 삼는다.
-   * 굵기도 스케일이다 — 라벨 500 / 값 700 / 설명 400으로 고정하면 크기를 덜 쓴다.
-   */
-  --text-xs: 0.72rem;
-  --text-sm: 0.82rem;
-  --text-base: 0.94rem;
-  --text-lg: 1.18rem;
-  --text-xl: 1.6rem;
-  --text-2xl: 2.4rem;
-  /* 입력을 접어 얻은 세로를 큰 숫자에 돌려준다. */
-  --display: clamp(3.4rem, 14vw, 6rem);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+  /* 장면 제목. 화면 폭을 따라 자란다. */
+  --text-hero: clamp(3rem, 10.5vw, 8.5rem);
+  --text-section: clamp(2.25rem, 6vw, 4.5rem);
+  --display: clamp(4rem, 12vw, 7.5rem);
 
   --weight-label: 500;
   --weight-value: 700;
@@ -89,39 +92,15 @@
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
+  --space-8: 4rem;
+  --space-10: 7rem;
+
+  --nav-h: 52px;
 
   /* ── 모션 ────────────────────────────────────────────────── */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-roll: cubic-bezier(0.65, 0, 0.15, 1);
 
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* paper→surface 명도차가 3.9%뿐이라 카드 경계가 약했다. 8.6%로 벌린다.
-       그림자가 보이지 않는 다크에서 경계는 명도로만 난다. */
-    --paper: #0a0a0d;
-    --surface: #191920;
-    --surface-hi: #24242c;
-
-    --ink: #eceae4;
-    --ink-2: #a9a7a1;
-    --muted: #78766f;
-
-    --rule: #34343e;
-    --hairline: color-mix(in oklab, #eceae4 11%, transparent);
-
-    /* 표면이 올라간 만큼 강조색을 살짝 내려 형광 느낌을 뺀다. #24242c 위 대비 6.4:1. */
-    --accent: #43ae8e;
-    --accent-soft: color-mix(in oklab, var(--accent) 13%, transparent);
-    --accent-ring: color-mix(in oklab, var(--accent) 30%, transparent);
-    --accent-line: color-mix(in oklab, var(--accent) 42%, transparent);
-    /* 어두운 배경에서만 큰 숫자에 은은한 발광을 준다. */
-    --accent-glow: color-mix(in oklab, var(--accent) 30%, transparent);
-
-    --shadow-sm: 0 0 0 1px var(--hairline), 0 1px 2px -1px rgb(0 0 0 / 0.5);
-    --shadow-md: 0 0 0 1px var(--hairline), 0 2px 6px -3px rgb(0 0 0 / 0.5),
-      0 14px 32px -12px rgb(0 0 0 / 0.55);
-  }
+  color-scheme: light;
 }

@@ -11,8 +11,8 @@
 }
 
 .icon {
-  width: 3rem;
-  color: var(--rule);
+  width: 3.5rem;
+  color: var(--bun);
   margin-bottom: var(--space-1);
 }
 
@@ -36,7 +36,7 @@
 
 /* 조회 중: 아이콘이 천천히 숨쉬고, 단계 문구에 점이 붙는다. */
 .busy .icon {
-  color: var(--accent);
+  color: var(--bun);
   opacity: 0.5;
   animation: breathe 1.8s var(--ease-out) infinite;
 }
@@ -54,7 +54,7 @@
 }
 
 .stage {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
   color: var(--accent);
   letter-spacing: 0.01em;
@@ -103,10 +103,9 @@
    그래야 진짜 결과가 떴을 때 "아까 그거"로 읽힌다. */
 
 .caption {
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-2);
 }
 
 .demo {
@@ -170,7 +169,7 @@
 
 /* 진짜 결과의 --display보다 한참 작게. 예시가 본문보다 크면 안 된다. */
 .toCount {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: clamp(1.6rem, 6vw, 2.1rem);
   font-weight: 700;
   letter-spacing: -0.045em;
@@ -186,7 +185,7 @@
 .metrics {
   font-size: var(--text-xs);
   color: var(--muted);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* 세로가 빠듯하면 지표 줄부터 접는다. 요점은 "얼마 → 몇 개"다. */

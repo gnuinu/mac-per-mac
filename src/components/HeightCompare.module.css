@@ -1,5 +1,8 @@
 .wrap {
   margin: 0;
+  /* flex의 기본 stretch를 끄지 않으면 그림판 폭이 늘어나 그림이 가운데로 밀린다.
+     지표가 전부 왼쪽 정렬이라 그림도 왼쪽에 붙는다. 놓이는 자리가 덮어쓸 수 있다. */
+  align-items: flex-start;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -11,14 +14,11 @@
  * 폭을 100%로 늘리면 케이스마다 픽셀 크기가 들쭉날쭉해진다.
  */
 .canvas {
-  height: 112px;
+  height: var(--hc-height, 112px);
   width: auto;
   max-width: 100%;
   display: block;
-  /* flex의 기본 stretch를 끄지 않으면 폭이 늘어나 그림이 가운데로 밀린다.
-     지표가 전부 왼쪽 정렬이라 그림도 왼쪽에 붙어야 읽는 흐름이 끊기지 않는다. */
-  align-self: flex-start;
-  color: var(--accent);
+  color: var(--hc-color, var(--bun-deep));
   /* 픽셀 그림이므로 보간을 끈다. */
   image-rendering: pixelated;
 }
@@ -28,7 +28,7 @@
    유일한 시각 요소라 큰 숫자 다음으로 자리를 받을 자격이 있다. */
 @media (max-width: 53.99rem) {
   .canvas {
-    height: 92px;
+    height: var(--hc-height, 92px);
   }
 }
 
@@ -37,14 +37,14 @@
  * 높이는 주소창·하단바를 빼면 660px 안팎이라, 높이로 그림을 감추면 사실상 모든
  * 휴대폰에서 안 보이게 된다. 자리가 모자라면 결과 패널이 스크롤되면 될 일이다.
  */
-@media (max-height: 46rem) {
+@media (max-height: 40rem) {
   .canvas {
-    height: 60px;
+    height: 72px;
   }
 }
 
 .ground {
-  fill: var(--rule);
+  fill: var(--hc-ground, var(--rule));
 }
 
 /* 랜드마크는 한 톤 눌러서 빅맥 기둥이 주인공으로 남게 한다. */
@@ -53,7 +53,7 @@
 }
 
 .break {
-  fill: var(--surface);
+  fill: var(--hc-bg, var(--surface));
 }
 
 .grow {
@@ -76,7 +76,7 @@
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
   font-size: var(--text-xs);
-  color: var(--muted);
+  color: var(--hc-muted, var(--muted));
 }
 
 .item {
@@ -88,7 +88,7 @@
 .swatch {
   width: 7px;
   height: 7px;
-  background: var(--accent);
+  background: var(--hc-color, var(--bun-deep));
   border-radius: 1px;
 }
 

@@ -1,0 +1,108 @@
+.wrap {
+  padding: var(--space-10) 0;
+  background: var(--surface);
+  text-align: center;
+  overflow: hidden;
+}
+
+.title {
+  font-size: var(--text-section);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  padding-inline: var(--space-5);
+}
+
+.lede {
+  margin: var(--space-3) auto var(--space-8);
+  max-width: 34rem;
+  padding-inline: var(--space-5);
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.track {
+  display: flex;
+  /* 양 끝을 흐려서 띠가 화면 밖에서 흘러 들어오는 것처럼 보이게. */
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.track + .track {
+  margin-top: var(--space-3);
+}
+
+.belt {
+  display: flex;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) 0 0;
+  margin: 0;
+  list-style: none;
+  flex-shrink: 0;
+  animation: belt var(--dur) linear infinite;
+}
+
+.track[data-reverse='true'] .belt {
+  animation-direction: reverse;
+}
+
+.track:hover .belt,
+.track:focus-within .belt {
+  animation-play-state: paused;
+}
+
+@keyframes belt {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.85rem 1.25rem 0.85rem 1rem;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  white-space: nowrap;
+  transition:
+    background 160ms var(--ease-out),
+    transform 220ms var(--ease-spring);
+}
+
+.chip:hover {
+  background: #ebebef;
+  transform: translateY(-2px);
+}
+
+.glyph {
+  color: var(--bun-deep);
+}
+
+.name {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.price {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* 흐르지 않으면 두 줄짜리 가로 스크롤 목록으로 남는다. */
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    overflow-x: auto;
+    mask-image: none;
+    padding-inline: var(--space-5);
+  }
+
+  .belt {
+    animation: none;
+  }
+
+  .belt li[aria-hidden='true'] {
+    display: none;
+  }
+}

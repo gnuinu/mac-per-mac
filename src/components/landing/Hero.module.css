@@ -1,0 +1,229 @@
+.hero {
+  position: relative;
+  height: 230vh;
+  background: var(--surface);
+  /* 스크롤 진행(0~1)에서 "벌어진 정도"를 뽑는다. 처음 조금은 가만히 있다가 벌어진다. */
+  --e: clamp(0, calc((var(--p, 0) - 0.06) / 0.55), 1);
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  justify-content: center;
+  padding: calc(var(--nav-h) + clamp(1.5rem, 6vh, 4rem)) var(--space-5) var(--space-5);
+  overflow: hidden;
+}
+
+/* 소개와 기준 설명이 같은 칸에 겹쳐 있다가 자리를 바꾼다. */
+.copy {
+  display: grid;
+  text-align: center;
+  width: 100%;
+  max-width: 60rem;
+  align-self: flex-start;
+  position: relative;
+  z-index: 1;
+}
+
+.intro,
+.basis {
+  grid-area: 1 / 1;
+}
+
+.intro {
+  opacity: clamp(0, calc(1 - var(--e) * 2.2), 1);
+  transform: translateY(calc(var(--e) * -40px));
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(3rem, 8.5vw, 7rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+}
+
+/* 줄마다 흐릿하게 맺혔다가 또렷해진다. 버거가 떨어져 쌓이는 동안 같이 일어난다. */
+.line {
+  display: block;
+  animation: focus 1100ms var(--ease-out) both;
+}
+
+.line:nth-child(2) {
+  animation-delay: 140ms;
+  /* 둘째 줄은 구운 빵 색으로 칠한다. 문장 전체의 결론이라서. */
+  background: linear-gradient(100deg, var(--bun-deep) 10%, var(--bun) 50%, var(--cheese) 90%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  padding-bottom: 0.06em;
+}
+
+@keyframes focus {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(0.18em) scale(0.98);
+  }
+}
+
+.lede {
+  margin: var(--space-5) auto 0;
+  max-width: 30rem;
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  line-height: 1.45;
+  color: var(--muted);
+  text-wrap: balance;
+  animation: focus 1100ms var(--ease-out) 320ms both;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+  animation: focus 1100ms var(--ease-out) 440ms both;
+}
+
+.primary {
+  padding: 0.7rem 1.4rem;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border-radius: var(--r-pill);
+  transition:
+    background 160ms var(--ease-out),
+    transform 200ms var(--ease-spring);
+}
+
+.primary:hover {
+  background: var(--accent-hi);
+  transform: scale(1.03);
+}
+
+.primary:active {
+  transform: scale(0.98);
+}
+
+.link {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.basis {
+  align-self: start;
+  opacity: clamp(0, calc((var(--e) - 0.45) * 3), 1);
+  transform: translateY(calc((1 - var(--e)) * 30px));
+  pointer-events: none;
+}
+
+.basisTitle {
+  font-size: var(--text-section);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+.basisText {
+  margin-top: var(--space-3);
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * 그림판은 제목 아래부터 화면 끝까지를 통째로 쓴다. 붙어 있을 때는 소개 문구를
+ * 피해 아래로 내려가 있다가, 벌어지면서 가운데로 올라와 그 자리를 채운다.
+ */
+.art {
+  position: absolute;
+  inset: calc(var(--nav-h) + 9.5rem) 0 0;
+  transform: translateY(calc((1 - var(--e)) * 16%)) scale(calc(1.12 - var(--e) * 0.24));
+  transform-origin: 50% 100%;
+}
+
+.scrollHint {
+  position: absolute;
+  bottom: var(--space-5);
+  left: 50%;
+  translate: -50% 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  opacity: clamp(0, calc(1 - var(--p, 0) * 12), 1);
+  animation: focus 900ms var(--ease-out) 1400ms both;
+}
+
+.scrollHint::after {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 22px;
+  margin: var(--space-2) auto 0;
+  background: linear-gradient(var(--muted), transparent);
+  animation: hint 1.8s var(--ease-out) infinite;
+}
+
+@keyframes hint {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+@media (max-width: 40rem) {
+  .hero {
+    height: 200vh;
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .scrollHint {
+    display: none;
+  }
+}
+
+/* 움직임을 줄인 사람에게는 펼친 상태를 정지 화면으로 보여 주지 않는다. 처음 모습 그대로 둔다. */
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    height: auto;
+    --e: 0;
+  }
+
+  .sticky {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .basis,
+  .scrollHint {
+    display: none;
+  }
+}

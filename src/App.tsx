@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef } from 'react';
 import { toBigMacs } from './domain/bigmac';
 import { popularItems } from './domain/catalog';
 import { formatWon } from './domain/format';
@@ -17,12 +17,16 @@ import { AmountInput } from './components/AmountInput';
 import { AltUnits } from './components/AltUnits';
 import { CatalogSearch } from './components/CatalogSearch';
 import { EmptyState, type Example } from './components/EmptyState';
-import { InputSummary } from './components/InputSummary';
 import { MarketPicker } from './components/MarketPicker';
 import { PresetChips } from './components/PresetChips';
 import { ResultPanel } from './components/ResultPanel';
 import { ShareBar } from './components/ShareBar';
 import { BurgerIcon } from './components/icons/BurgerIcon';
+import { Hero } from './components/landing/Hero';
+import { Marquee } from './components/landing/Marquee';
+import { Nav } from './components/landing/Nav';
+import { Story } from './components/landing/Story';
+import { WorldBars } from './components/landing/WorldBars';
 import styles from './App.module.css';
 
 interface State {
@@ -142,10 +146,7 @@ export default function App() {
   const { data, origin } = usePrices();
   const [state, dispatch] = useReducer(reducer, INITIAL);
   const restored = useRef(false);
-  /** 접힌 입력을 사용자가 직접 펼쳤는지. 새 결과가 나오면 다시 접힌다. */
-  const [inputOpen, setInputOpen] = useState(false);
-  /** 금액을 치는 중에 입력칸이 사라지면 키보드까지 닫힌다. 포커스 동안은 펼친 채 둔다. */
-  const [amountFocused, setAmountFocused] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const market = resolveMarket(data.markets, state.marketId, data.defaultMarketId);
   const baseMarket = resolveMarket(data.markets, null, data.defaultMarketId);
@@ -157,33 +158,39 @@ export default function App() {
     marketId: market.id === data.defaultMarketId ? null : market.id,
   });
 
-  // ?q=&p= 로 들어온 상태를 한 번만 복원한다.
+  // ?q=&p= 로 들어온 상태를 한 번만 복원한다. 공유 링크로 온 사람은 이야기를
+  // 처음부터 볼 이유가 없으니 곧장 계산 결과로 데려간다.
   useEffect(() => {
     if (restored.current) return;
     restored.current = true;
 
     if (initial.marketId) dispatch({ type: 'market', marketId: initial.marketId });
 
+    let landed = false;
     if (initial.priceKRW !== null) {
       dispatch({
         type: 'restore',
         subject: initial.query,
         priceKRW: initial.priceKRW,
       });
-      return;
-    }
-    if (initial.query) {
+      landed = true;
+    } else if (initial.query) {
       const item = data.catalog.find((entry) => entry.name === initial.query);
-      if (item) dispatch({ type: 'pick', item });
+      if (item) {
+        dispatch({ type: 'pick', item });
+        landed = true;
+      }
+    }
+    if (landed) {
+      requestAnimationFrame(() => document.getElementById('calc')?.scrollIntoView());
     }
   }, [data.catalog, initial]);
 
   const chips = useMemo(() => popularItems(data.catalog), [data.catalog]);
 
   /*
-   * 빈 화면에서 "무엇을 해주는 앱인지"를 말 대신 계산으로 보여준다.
-   * 값을 그때그때 계산하므로 가격이 바뀌거나 나라·시절을 바꾸면 예시도 따라간다 —
-   * 손으로 적어둔 설명이 본문과 어긋나는 일이 없다.
+   * 이야기 구간과 빈 결과 패널이 쓰는 예시. 값을 그때그때 계산하므로 가격이
+   * 바뀌거나 나라·시절을 바꾸면 예시도 따라간다.
    */
   const example = useMemo<Example | null>(() => {
     const item =
@@ -218,8 +225,32 @@ export default function App() {
     });
   }, [state.priceKRW, data, market]);
 
+  function scrollToCalc() {
+    document.getElementById('calc')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  /*
+   * 좁은 화면에서는 결과가 입력 아래에 있다. 무언가 골랐는데 화면이 그대로면
+   * 아무 일도 안 일어난 것처럼 보이므로, 결과가 화면 아래쪽에 있을 때만 끌어올린다.
+   */
+  function revealPanel() {
+    requestAnimationFrame(() => {
+      const el = panelRef.current;
+      if (!el) return;
+      if (el.getBoundingClientRect().top > window.innerHeight * 0.55) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+
+  function pick(item: CatalogItem) {
+    dispatch({ type: 'pick', item });
+    revealPanel();
+  }
+
   async function runLookup(query: string) {
     dispatch({ type: 'lookupStart' });
+    revealPanel();
     try {
       const found = await lookupPrice(query, {
         catalog: data.catalog,
@@ -235,19 +266,6 @@ export default function App() {
     }
   }
 
-  const summary =
-    state.priceKRW !== null && state.stage === null
-      ? {
-          subject: state.subject || '입력한 금액',
-          priceKRW: state.priceKRW,
-          /* 공유 링크로 들어오면 pickedId가 없다. 이름으로도 찾아 그림을 붙인다. */
-          item: data.catalog.find(
-            (entry) => entry.id === state.pickedId || entry.name === state.subject,
-          ),
-        }
-      : null;
-  const collapsed = summary !== null && !inputOpen && !amountFocused;
-
   const badge =
     state.lookup?.source === 'estimate'
       ? '추정치'
@@ -255,133 +273,157 @@ export default function App() {
         ? '쇼핑몰 최저가 기준'
         : undefined;
 
-  return (
-    <div className={styles.app}>
-      <header className={styles.header}>
-        <h1 className={styles.brand}>
-          <BurgerIcon className={styles.brandMark} />
-          빅맥계산기
-          {/* 무엇을 해주는 앱인지 늘 붙어 있게 한다. 빈 화면의 시연은 결과가
-              뜨는 순간 사라지지만, 이 한 줄은 남는다. */}
-          <span className={styles.tagline}>아무 가격이나 빅맥 개수로</span>
-        </h1>
-        <div className={styles.meta}>
-          {origin === 'fallback' ? (
-            <span className={styles.offline}>오프라인</span>
-          ) : null}
-          <MarketPicker
-            markets={data.markets}
-            selected={market}
-            base={baseMarket}
-            priceKRW={state.priceKRW}
-            onSelect={(picked: Market) =>
-              dispatch({ type: 'market', marketId: picked.id })
-            }
-          />
-        </div>
-      </header>
+  const selectMarket = (picked: Market) =>
+    dispatch({ type: 'market', marketId: picked.id });
 
-      <div className={styles.body}>
-        {/*
-          결과가 있으면 모바일에서 입력 세 카드를 한 줄로 접는다. 접기/펴기는
-          CSS가 정한다 — 데스크톱은 좌측 열에 자리가 남아 접을 이유가 없고,
-          자바스크립트로 화면 폭을 재면 첫 렌더가 한 박자 늦게 흔들린다.
-        */}
-        <div className={styles.input} data-mode={collapsed ? 'summary' : 'full'}>
-          <div className={styles.summarySlot}>
-            {summary ? (
-              <InputSummary
-                subject={summary.subject}
-                priceKRW={summary.priceKRW}
-                item={summary.item}
-                onExpand={() => setInputOpen(true)}
-              />
+  const shown =
+    result !== null && state.priceKRW !== null && state.stage === null
+      ? { result, priceKRW: state.priceKRW }
+      : null;
+
+  return (
+    <>
+      <Nav
+        trailing={
+          <div className={styles.meta}>
+            {origin === 'fallback' ? (
+              <span className={styles.offline}>오프라인</span>
             ) : null}
+            <MarketPicker
+              markets={data.markets}
+              selected={market}
+              base={baseMarket}
+              priceKRW={state.priceKRW}
+              onSelect={selectMarket}
+            />
+          </div>
+        }
+      />
+
+      <main id="top">
+        <Hero
+          bigMacPriceKRW={bigMacPriceKRW(market)}
+          calories={data.bigMac.caloriesPerUnit}
+          heightCm={data.bigMac.heightCm}
+          onStart={scrollToCalc}
+        />
+
+        {example ? (
+          <Story
+            item={example.item}
+            result={example.result}
+            bigMacPriceKRW={bigMacPriceKRW(market)}
+            wageKRW={minimumWageKRW(market)}
+          />
+        ) : null}
+
+        <section id="calc" className={styles.calc} aria-labelledby="calc-title">
+          <div className={styles.calcHead}>
+            <h2 id="calc-title" className={styles.sectionTitle}>
+              이제 직접 넣어 보세요.
+            </h2>
+            <p className={styles.sectionLede}>
+              금액을 치거나, 이름으로 찾거나, 아래에서 하나 골라 보세요.
+            </p>
           </div>
 
-          <div className={styles.fullForm}>
-            <AmountInput
-              value={state.priceKRW}
-              onChange={(priceKRW) => dispatch({ type: 'amount', priceKRW })}
-              onFocusChange={setAmountFocused}
-            />
-            <CatalogSearch
-              catalog={data.catalog}
-              busy={state.stage !== null}
-              onPick={(item) => {
-                dispatch({ type: 'pick', item });
-                setInputOpen(false);
-              }}
-              onLookup={runLookup}
-            />
-            <div className={styles.chipsGroup}>
-              <p className={styles.sectionLabel}>바로 눌러보기</p>
-              <PresetChips
-                items={chips}
-                activeId={state.pickedId}
-                onPick={(item) => {
-                  dispatch({ type: 'pick', item });
-                  setInputOpen(false);
-                }}
+          <div className={styles.body}>
+            <div className={styles.input}>
+              <AmountInput
+                value={state.priceKRW}
+                onChange={(priceKRW) => dispatch({ type: 'amount', priceKRW })}
               />
+              <CatalogSearch
+                catalog={data.catalog}
+                busy={state.stage !== null}
+                onPick={pick}
+                onLookup={runLookup}
+              />
+              <div className={styles.chipsGroup}>
+                <p className={styles.sectionLabel}>많이 눌러 보는 것</p>
+                <PresetChips items={chips} activeId={state.pickedId} onPick={pick} />
+              </div>
+            </div>
+
+            <div ref={panelRef} className={styles.panel} data-filled={shown !== null}>
+              {shown ? (
+                <>
+                  <ResultPanel
+                    subject={state.subject}
+                    priceKRW={shown.priceKRW}
+                    bigMacPriceKRW={bigMacPriceKRW(market)}
+                    result={shown.result}
+                    lookup={state.lookup}
+                  />
+                  <AltUnits
+                    units={altUnits}
+                    onPick={(id) => {
+                      const item = data.catalog.find((entry) => entry.id === id);
+                      if (item) dispatch({ type: 'pick', item });
+                    }}
+                  />
+                  <ShareBar
+                    subject={state.subject}
+                    priceKRW={shown.priceKRW}
+                    bigMacPriceKRW={bigMacPriceKRW(market)}
+                    result={shown.result}
+                    {...(badge ? { badge } : {})}
+                    {...(market.id === data.defaultMarketId
+                      ? {}
+                      : { marketName: market.name })}
+                    onReset={() => dispatch({ type: 'reset' })}
+                    shareUrl={buildShareUrl({
+                      query: state.subject,
+                      priceKRW: shown.priceKRW,
+                      marketId: market.id === data.defaultMarketId ? null : market.id,
+                    })}
+                  />
+                </>
+              ) : (
+                <EmptyState
+                  stage={state.stage}
+                  failure={state.failure}
+                  example={example}
+                  onPickExample={pick}
+                />
+              )}
             </div>
           </div>
-        </div>
+        </section>
 
-        <div className={styles.panel}>
-          {result && state.priceKRW !== null && state.stage === null ? (
-            <>
-              {/* 넘치는 만큼은 여기서만 스크롤한다. 공유 버튼은 밖에 있어서
-                  화면 크기와 상관없이 늘 눈에 남는다. */}
-              <div className={styles.panelScroll}>
-                <ResultPanel
-                  subject={state.subject}
-                  priceKRW={state.priceKRW}
-                  bigMacPriceKRW={bigMacPriceKRW(market)}
-                  result={result}
-                  lookup={state.lookup}
-                  compact={collapsed}
-                />
-                <AltUnits
-                  units={altUnits}
-                  onPick={(id) => {
-                    const item = data.catalog.find((entry) => entry.id === id);
-                    if (item) dispatch({ type: 'pick', item });
-                  }}
-                />
-              </div>
-              <ShareBar
-                subject={state.subject}
-                priceKRW={state.priceKRW}
-                bigMacPriceKRW={bigMacPriceKRW(market)}
-                result={result}
-                {...(badge ? { badge } : {})}
-                {...(market.id === data.defaultMarketId
-                  ? {}
-                  : { marketName: market.name })}
-                onReset={() => dispatch({ type: 'reset' })}
-                shareUrl={buildShareUrl({
-                  query: state.subject,
-                  priceKRW: state.priceKRW,
-                  marketId: market.id === data.defaultMarketId ? null : market.id,
-                })}
-              />
-            </>
-          ) : (
-            <EmptyState
-              stage={state.stage}
-              failure={state.failure}
-              example={example}
-              onPickExample={(item) => dispatch({ type: 'pick', item })}
-            />
-          )}
-        </div>
-      </div>
+        <Marquee
+          items={data.catalog}
+          onPick={(item) => {
+            dispatch({ type: 'pick', item });
+            scrollToCalc();
+          }}
+        />
+
+        {state.priceKRW !== null || example ? (
+          <WorldBars
+            markets={data.markets}
+            selected={market}
+            subject={state.priceKRW !== null ? state.subject || '입력한 금액' : example!.item.name}
+            priceKRW={state.priceKRW ?? example!.item.priceKRW}
+            onSelect={selectMarket}
+          />
+        ) : null}
+      </main>
 
       <footer className={styles.footer}>
-        <span>출처: {market.source}</span>
-        <span>최저시급 {formatWon(Math.round(minimumWageKRW(market)))} 기준</span>
+        <div className={styles.footerInner}>
+          <p className={styles.footerBrand}>
+            <BurgerIcon className={styles.footerMark} />
+            빅맥계산기
+          </p>
+          <p>빅맥 가격 출처: {market.source}</p>
+          <p>
+            노동시간은 {market.name} 최저시급 {formatWon(Math.round(minimumWageKRW(market)))}
+            을 기준으로 셉니다.
+          </p>
+          <p>그림과 이름은 재미로 만든 것이며 어떤 회사와도 관계가 없습니다.</p>
+        </div>
       </footer>
-    </div>
+    </>
   );
 }

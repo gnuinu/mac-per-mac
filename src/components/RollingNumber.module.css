@@ -1,0 +1,32 @@
+.wrap {
+  display: inline-flex;
+  align-items: flex-end;
+  line-height: 1;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+
+.column {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  /* 위아래가 잘려 보이지 않게 띠 끝을 흐린다. */
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--digit) * -1em));
+  transition: transform 900ms var(--ease-roll);
+  transition-delay: var(--delay);
+}
+
+.strip > span {
+  height: 1em;
+  display: block;
+}
+
+.static {
+  display: inline-block;
+}

@@ -20,8 +20,8 @@ export default defineConfig({
         short_name: '빅맥계산기',
         description: '가격을 빅맥 개수로 환산해 보여주는 계산기',
         lang: 'ko',
-        theme_color: '#f6f4ef',
-        background_color: '#f6f4ef',
+        theme_color: '#ffffff',
+        background_color: '#ffffff',
         display: 'standalone',
         // 상대경로로 둔다. manifest 자신의 위치를 기준으로 풀리므로
         // 루트 배포와 서브패스 배포 양쪽에서 그대로 맞는다.

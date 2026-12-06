@@ -1,28 +1,8 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  /* 줄어들면 안 된다. 세로 공간이 모자랄 때 양보하는 건 격자(자체 스크롤)이고,
-     이게 축소되면 지표가 박스 밖으로 삐져나와 공유 버튼과 겹친다. */
+  gap: var(--space-5);
   flex-shrink: 0;
-}
-
-/* 모바일은 100dvh 안에 전부 들어가야 해서, 블록 사이 간격을 좁힌다.
-   구분선이 이미 단락을 나눠주므로 좁혀도 읽는 데 무리가 없다. */
-@media (max-width: 53.99rem) {
-  .wrap {
-    gap: var(--space-2);
-  }
-
-  /* 입력이 접히면 요약 바가 "맥 미니 M4 · 89만원"을 이고 있다. 두 번 쓰지 않는다. */
-  .compact .subject {
-    display: none;
-  }
-
-  .compact .head:empty,
-  .compact .head:has(.subject:only-child) {
-    display: none;
-  }
 }
 
 .head {
@@ -36,7 +16,7 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   color: var(--ink-2);
   min-width: 0;
 }
@@ -45,12 +25,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 550;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .price {
   flex-shrink: 0;
-  font-family: var(--font-mono);
   color: var(--muted);
 }
 
@@ -62,11 +42,10 @@
 
 .badge {
   font-size: var(--text-xs);
-  letter-spacing: 0.02em;
-  color: var(--muted);
-  background: color-mix(in oklab, var(--muted) 12%, transparent);
+  color: var(--ink-2);
+  background: var(--paper);
   border-radius: var(--r-pill);
-  padding: 2px var(--space-2);
+  padding: 3px var(--space-3);
   white-space: nowrap;
 }
 
@@ -78,49 +57,47 @@
 }
 
 .count {
-  font-family: var(--font-mono);
   font-size: var(--display);
-  font-weight: 700;
-  letter-spacing: -0.055em;
-  line-height: 0.92;
-  color: var(--accent);
-  /* 라이트에서는 transparent라 아무 일도 안 일어난다. */
-  text-shadow: 0 0 32px var(--accent-glow);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  color: var(--ink);
+}
+
+.countMedium {
+  font-size: calc(var(--display) * 0.74);
+}
+
+.countSmall {
+  font-size: calc(var(--display) * 0.56);
 }
 
 .countUnit {
-  font-size: clamp(1.1rem, 3.2vw, 1.5rem);
-  font-weight: 600;
-  color: var(--accent);
-  opacity: 0.75;
+  font-size: clamp(1.4rem, 3.4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
 }
 
-/*
- * 알약이 아니라 왼쪽에 4px 룰 한 줄.
- * 알약은 반지름 999px이라 격자와 무관했고, 큰 숫자 옆에서 또 하나의 덩어리로
- * 경쟁해 붕 떠 보였다. 룰은 숫자에 딸린 설명이라는 걸 자리로 말한다.
- */
+/* 숫자에 딸린 한 줄 평. 재료색 룰로 숫자 쪽에 붙인다. */
 .scale {
   display: inline-flex;
   align-self: flex-start;
-  margin-top: var(--space-2);
-  padding-left: var(--space-2);
-  border-left: var(--px) solid var(--accent-line);
-  font-size: var(--text-sm);
-  color: var(--accent);
+  margin-top: var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--bun);
+  font-size: var(--text-base);
+  color: var(--ink-2);
 }
 
-/* 영수증 절취선. */
 .rule {
   border: none;
-  border-top: 1px dashed var(--rule);
+  border-top: 1px solid var(--hairline);
   margin: 0;
 }
 
 .metrics {
   display: flex;
   flex-direction: column;
-  /* 간격은 MetricRow가 제 padding으로 갖는다. 여기서 또 주면 두 번 벌어진다. */
 }
 
 .remainder {
@@ -129,9 +106,8 @@
 }
 
 .remainder strong {
-  font-family: var(--font-mono);
   color: var(--ink);
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .note {
@@ -149,4 +125,10 @@
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
   white-space: nowrap;
+}
+
+@media (max-width: 54rem) {
+  .wrap {
+    gap: var(--space-4);
+  }
 }

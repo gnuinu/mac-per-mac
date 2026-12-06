@@ -8,65 +8,19 @@
   margin: 0;
 }
 
-html,
-body,
-#root {
-  height: 100%;
-}
-
 body {
   font-family: var(--font-sans);
-  background: var(--paper);
+  background: var(--surface);
   color: var(--ink);
-  line-height: 1.55;
-  letter-spacing: -0.006em;
+  line-height: 1.5;
+  letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  /* 페이지 자체는 스크롤하지 않는다. 격자만 내부에서 스크롤한다. */
-  overflow: hidden;
-}
-
-/*
- * 종이 질감. 예전엔 반복 그라디언트로 가로줄을 그었는데 화면 전체에 줄무늬가
- * 보여서 오히려 낡아 보였다. 지금은 미세한 노이즈 한 겹 + 위쪽에 강조색이
- * 아주 옅게 번지는 정도로만 둔다. 이미지 파일은 여전히 쓰지 않는다.
- */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
-  opacity: 0.035;
-  mix-blend-mode: multiply;
-}
-
-body::after {
-  content: '';
-  position: fixed;
-  inset-inline: 0;
-  top: 0;
-  height: 45vh;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    80% 100% at 50% 0%,
-    color-mix(in oklab, var(--accent) 7%, transparent),
-    transparent 70%
-  );
-}
-
-@media (prefers-color-scheme: dark) {
-  body::before {
-    mix-blend-mode: screen;
-    opacity: 0.045;
-  }
-}
-
-#root {
-  position: relative;
-  z-index: 1;
+  /* 한국어는 어절 단위로 줄을 바꾼다. 안 그러면 "고르/면"처럼 낱말 가운데서 끊긴다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  /* 가로로 넘치는 장식(흐르는 띠, 분해도)이 페이지를 옆으로 밀지 않게. */
+  overflow-x: clip;
 }
 
 input,
@@ -110,7 +64,6 @@ a {
   border: 0;
 }
 
-/* 얇고 절제된 스크롤바. 격자에만 쓰인다. */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--rule) transparent;
