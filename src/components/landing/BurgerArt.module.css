@@ -1,5 +1,5 @@
 .svg {
-  --exploded-opacity: clamp(0, calc((var(--e, 0) - 0.02) * 6), 1);
+  --exploded-opacity: clamp(0, calc(var(--e, 0) * 9), 1);
   display: block;
   width: 100%;
   height: 100%;
@@ -7,7 +7,7 @@
 }
 
 .assembled {
-  opacity: calc(1 - var(--exploded-opacity));
+  opacity: clamp(0, calc((0.16 - var(--e, 0)) * 12), 1);
 }
 
 .photo {
@@ -27,10 +27,13 @@
   opacity: var(--exploded-opacity);
 }
 
+/* 스크롤 구간을 위에서부터 조금씩 어긋나게 하고 양 끝에서 부드럽게 멈춘다. */
 .layer {
+  --phase: clamp(0, calc((var(--e, 0) - var(--spread-start)) / 0.83), 1);
+  --spread: calc(var(--phase) * var(--phase) * (3 - 2 * var(--phase)));
   transform: translate(
-    calc(var(--side) * var(--column-offset) * var(--e, 0)),
-    calc(var(--travel) * var(--e, 0))
+    calc(var(--side) * var(--column-offset) * var(--spread) * var(--spread)),
+    calc(var(--travel) * var(--spread))
   );
   will-change: transform;
 }
@@ -38,23 +41,7 @@
 .ingredient {
   transform-box: fill-box;
   transform-origin: center;
-  transform: scale(calc(1 + (var(--open-scale) * var(--magnification) - 1) * var(--e, 0)));
-}
-
-/* 첫 화면에서 한 번, 위에서부터 차례로 떨어져 쌓인다. 이 페이지의 유일한 자동 연출이다. */
-.drop {
-  animation: drop 900ms var(--ease-spring) both;
-  animation-delay: calc(240ms + var(--drop-order) * 70ms);
-}
-
-@keyframes drop {
-  from {
-    opacity: 0;
-    transform: translateY(-120px);
-  }
-  60% {
-    opacity: 1;
-  }
+  transform: scale(calc(1 + (var(--open-scale) * var(--magnification) - 1) * var(--spread)));
 }
 
 .shadow {
@@ -67,8 +54,8 @@
 
 /* 이름표는 충분히 벌어진 뒤에야 보인다. 붙어 있을 땐 가리킬 틈이 없다. */
 .tag {
-  transform: translateX(calc(var(--tag-anchor) * (var(--magnification) - 1) * var(--e, 0)));
-  opacity: clamp(0, calc((var(--e, 0) - 0.55) * 4), 1);
+  transform: translateX(calc(var(--tag-anchor) * (var(--magnification) - 1) * var(--spread)));
+  opacity: clamp(0, calc((var(--spread) - 0.72) * 5), 1);
 }
 
 .tagLine {

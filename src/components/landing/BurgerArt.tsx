@@ -101,36 +101,32 @@ export function BurgerArt({ className }: { className?: string }) {
               style={{
                 '--travel': `${layer.travel}px`,
                 '--side': direction,
+                '--spread-start': 0.04 + 0.13 * layer.index / (LAYERS.length - 1),
                 '--tag-anchor': `${lineFrom - CX}px`,
               } as CSSProperties}
             >
-              <g
-                className={styles.drop}
-                style={{ '--drop-order': LAYERS.length - 1 - layer.index } as CSSProperties}
-              >
-                <image
-                  className={styles.ingredient}
-                  href={layer.src}
-                  x={CX - layer.width / 2}
-                  y={layer.y - layer.height / 2}
-                  width={layer.width}
-                  height={layer.height}
+              <image
+                className={styles.ingredient}
+                href={layer.src}
+                x={CX - layer.width / 2}
+                y={layer.y - layer.height / 2}
+                width={layer.width}
+                height={layer.height}
+              />
+              <g className={styles.tag}>
+                <path
+                  d={`M${lineFrom} ${layer.y} H${tagX}`}
+                  className={styles.tagLine}
                 />
-                <g className={styles.tag}>
-                  <path
-                    d={`M${lineFrom} ${layer.y} H${tagX}`}
-                    className={styles.tagLine}
-                  />
-                  <circle cx={lineFrom} cy={layer.y} r={3} className={styles.tagDot} />
-                  <text
-                    x={layer.side === 'left' ? tagX - 10 : tagX + 10}
-                    y={layer.y + 6}
-                    textAnchor={layer.side === 'left' ? 'end' : 'start'}
-                    className={styles.tagText}
-                  >
-                    {layer.name}
-                  </text>
-                </g>
+                <circle cx={lineFrom} cy={layer.y} r={3} className={styles.tagDot} />
+                <text
+                  x={layer.side === 'left' ? tagX - 10 : tagX + 10}
+                  y={layer.y + 6}
+                  textAnchor={layer.side === 'left' ? 'end' : 'start'}
+                  className={styles.tagText}
+                >
+                  {layer.name}
+                </text>
               </g>
             </g>
           );
