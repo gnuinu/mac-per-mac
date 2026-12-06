@@ -13,15 +13,8 @@ import specialSauce from '../../assets/burger/special-sauce.webp';
 import topBun from '../../assets/burger/top-bun.webp';
 import styles from './BurgerArt.module.css';
 
-/**
- * 첫 화면의 실사풍 버거에서 스크롤에 따라 재료 분해도로 전환한다.
- * 부모의 스크롤 진행도(--e)에 따라 겹의 중심 위치와 배율을 보간한다.
- */
-
 const CX = 320;
-const OPEN_TOP = -40;
-const OPEN_HEIGHT = 800;
-const LAYER_GAP = 7;
+const LAYER_GAP = 28;
 
 interface Layer {
   name: string;
@@ -51,23 +44,22 @@ const LAYERS: Layer[] = [
   { name: '아랫빵', side: 'left', y: 487, width: 316, aspectRatio: 569 / 238, src: bottomBun },
 ];
 
-// 펼쳐진 열에서 간격을 먼저 확보하고, 모든 재료를 같은 배율로 맞춘다.
-const totalHeight = LAYERS.reduce((sum, layer) => sum + layer.width / layer.aspectRatio, 0);
-const openScale = (OPEN_HEIGHT - (LAYERS.length - 1) * LAYER_GAP) / totalHeight;
-const labelOffset = Math.max(...LAYERS.map(layer => layer.width)) * openScale / 2 + 14;
-
+// 앞 재료의 아래쪽이 다음 재료의 위쪽을 벗어나면 다음 겹도 같은 속도로 들어 올린다.
 function layoutLayers() {
-  let top = OPEN_TOP;
+  let previousBottom = 0;
+  let start = 0;
   return LAYERS.map((layer, index) => {
     const height = layer.width / layer.aspectRatio;
-    const openHeight = height * openScale;
-    const travel = top + openHeight / 2 - layer.y;
-    top += openHeight + LAYER_GAP;
-    return { ...layer, height, travel, index };
-  }).reverse();
+    const top = layer.y - height / 2;
+    if (index > 0) start += Math.max(0, previousBottom + LAYER_GAP - top);
+    previousBottom = top + height;
+    return { ...layer, height, start, index };
+  });
 }
 
-const drawingOrder = layoutLayers();
+const layers = layoutLayers();
+const lastStart = layers[layers.length - 1]!.start;
+const drawingOrder = [...layers].reverse();
 
 export function BurgerArt({ className }: { className?: string }) {
   return (
@@ -88,25 +80,19 @@ export function BurgerArt({ className }: { className?: string }) {
           height={315}
         />
       </g>
-      <g className={styles.exploded} style={{ '--open-scale': openScale } as CSSProperties}>
+      <g className={styles.exploded} style={{ '--last-start': lastStart } as CSSProperties}>
         {/* 아래 겹부터 그린다. 위 겹이 아래 겹을 덮어야 입체로 읽힌다. */}
         {drawingOrder.map(layer => {
           const direction = layer.side === 'left' ? -1 : 1;
-          const tagX = CX + direction * labelOffset;
-          const lineFrom = CX + direction * (layer.width / 2 - 16) * openScale;
+          const tagX = CX + direction * (layer.width / 2 + 6);
+          const lineFrom = CX + direction * (layer.width / 2 - 16);
           return (
             <g
               key={layer.index}
               className={styles.layer}
-              style={{
-                '--travel': `${layer.travel}px`,
-                '--side': direction,
-                '--spread-start': 0.04 + 0.13 * layer.index / (LAYERS.length - 1),
-                '--exit-start': 0.55 * layer.index / (LAYERS.length - 1),
-              } as CSSProperties}
+              style={{ '--start': layer.start } as CSSProperties}
             >
               <image
-                className={styles.ingredient}
                 href={layer.src}
                 x={CX - layer.width / 2}
                 y={layer.y - layer.height / 2}
@@ -120,7 +106,7 @@ export function BurgerArt({ className }: { className?: string }) {
                 />
                 <circle cx={lineFrom} cy={layer.y} r={3} className={styles.tagDot} />
                 <text
-                  x={layer.side === 'left' ? tagX - 10 : tagX + 10}
+                  x={tagX + direction * 6}
                   y={layer.y + 6}
                   textAnchor={layer.side === 'left' ? 'end' : 'start'}
                   className={styles.tagText}
