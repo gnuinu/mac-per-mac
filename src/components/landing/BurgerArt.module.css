@@ -31,6 +31,7 @@
 .layer {
   --phase: clamp(0, calc((var(--e, 0) - var(--spread-start)) / 0.83), 1);
   --spread: calc(var(--phase) * var(--phase) * (3 - 2 * var(--phase)));
+  opacity: clamp(0, calc(1 - (var(--exit-distance, 0) - var(--exit-start)) / 0.1), 1);
   transform: translate(
     calc(var(--side) * var(--column-offset) * var(--spread) * var(--spread)),
     calc(var(--travel) * var(--spread))
@@ -54,7 +55,6 @@
 
 /* 이름표는 충분히 벌어진 뒤에야 보인다. 붙어 있을 땐 가리킬 틈이 없다. */
 .tag {
-  transform: translateX(calc(var(--tag-anchor) * (var(--magnification) - 1) * var(--spread)));
   opacity: clamp(0, calc((var(--spread) - 0.72) * 5), 1);
 }
 
@@ -83,15 +83,17 @@
   }
 }
 
+@media (min-width: 64rem) {
+  .tag {
+    display: none;
+  }
+}
+
 /* 가로 공간이 넉넉하면 위에서부터 좌우로 번갈아 펼친다. */
 @media (min-width: 64rem) and (min-aspect-ratio: 4/3) {
   .exploded {
     --column-offset: 200px;
     --magnification: 1.7;
-  }
-
-  .tagText {
-    font-size: 24px;
   }
 
   .shadow {

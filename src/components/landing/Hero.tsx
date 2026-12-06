@@ -15,7 +15,7 @@ interface Props {
  * "계산의 기준" 설명으로 바뀐다. 무엇으로 세는지를 먼저 보여 주고 시작하려는 것이다.
  */
 export function Hero({ bigMacPriceKRW, calories, heightCm, onStart }: Props) {
-  const ref = useScrollProgress<HTMLElement>('pinned');
+  const ref = useScrollProgress<HTMLElement>('leave');
 
   return (
     <section ref={ref} className={styles.hero} aria-labelledby="hero-title">

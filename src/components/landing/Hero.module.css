@@ -1,9 +1,14 @@
 .hero {
+  /* 화면 높이 단위로 펼침과 sticky 해제 이후의 퇴장을 이어 준다. */
+  --scene-height: 1.84;
+  --scroll-distance: calc(var(--p, 0) * var(--scene-height));
+  --open-start: 0.078;
+  --open-span: 0.715;
+  --e: clamp(0, calc((var(--scroll-distance) - var(--open-start)) / var(--open-span)), 1);
+  --exit-distance: max(0, calc(var(--scroll-distance) - (var(--scene-height) - 1)));
   position: relative;
-  height: 230vh;
+  height: calc(var(--scene-height) * 100vh);
   background: var(--surface);
-  /* 스크롤 진행(0~1)에서 "벌어진 정도"를 뽑는다. 처음 조금은 가만히 있다가 벌어진다. */
-  --e: clamp(0, calc((var(--p, 0) - 0.06) / 0.55), 1);
 }
 
 .sticky {
@@ -162,7 +167,7 @@
   translate: -50% 0;
   font-size: var(--text-xs);
   color: var(--muted);
-  opacity: clamp(0, calc(1 - var(--p, 0) * 12), 1);
+  opacity: clamp(0, calc(1 - var(--scroll-distance) * 10), 1);
   animation: focus 900ms var(--ease-out) 1400ms both;
 }
 
@@ -196,7 +201,9 @@
 
 @media (max-width: 40rem) {
   .hero {
-    height: 200vh;
+    --scene-height: 1.78;
+    --open-start: 0.06;
+    --open-span: 0.55;
   }
 
   .actions {

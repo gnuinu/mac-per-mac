@@ -102,7 +102,7 @@ export function BurgerArt({ className }: { className?: string }) {
                 '--travel': `${layer.travel}px`,
                 '--side': direction,
                 '--spread-start': 0.04 + 0.13 * layer.index / (LAYERS.length - 1),
-                '--tag-anchor': `${lineFrom - CX}px`,
+                '--exit-start': 0.55 * layer.index / (LAYERS.length - 1),
               } as CSSProperties}
             >
               <image
