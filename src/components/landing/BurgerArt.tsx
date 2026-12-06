@@ -98,7 +98,11 @@ export function BurgerArt({ className }: { className?: string }) {
             <g
               key={layer.index}
               className={styles.layer}
-              style={{ '--travel': `${layer.travel}px` } as CSSProperties}
+              style={{
+                '--travel': `${layer.travel}px`,
+                '--side': direction,
+                '--tag-anchor': `${lineFrom - CX}px`,
+              } as CSSProperties}
             >
               <g
                 className={styles.drop}
