@@ -1,5 +1,5 @@
 /**
- * 히어로 분해도의 버거 겹 이미지를 굽는다. `node scripts/render-burger.mjs`
+ * 이전 일러스트 버전의 버거 겹 이미지를 dist/burger-illustrations/에 굽는다. `node scripts/render-burger.mjs`
  *
  * 질감(빵 껍질, 패티의 거친 면, 양상추 잎맥)은 SVG 필터로 그리는데, 필터는
  * 그리는 비용이 커서 스크롤할 때마다 다시 그리면 화면이 끊긴다. 그래서 겹마다
@@ -20,7 +20,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const OUT_DIR = join(HERE, '..', 'src', 'assets', 'burger');
+const OUT_DIR = join(HERE, '..', 'dist', 'burger-illustrations');
 
 const VIEW_W = 640;
 const VIEW_H = 700;
