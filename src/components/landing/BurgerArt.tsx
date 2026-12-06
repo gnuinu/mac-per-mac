@@ -26,25 +26,22 @@ interface Layer {
   name: string;
   /** 이름표를 어느 쪽에 달지. 번갈아 달아야 좁은 화면에서 안 겹친다. */
   side: 'left' | 'right';
-  /** 이름표 선이 닿을 높이. scripts/render-burger.mjs의 겹 자리를 따른다. */
+  /** 겹의 중심이자 이름표 선이 닿는 높이. */
   y: number;
+  width: number;
+  height: number;
   src: string;
 }
 
-/*
- * 겹 그림은 scripts/render-burger.mjs가 구운 것이다. 질감 필터를 스크롤마다 다시
- * 그리면 화면이 끊기므로, 한 번 구워 둔 그림을 옮기기만 한다. 모든 겹이 같은
- * 640×700 도면의 "붙어 있을 때" 자리에 그려져 있어서 그대로 포개면 된다.
- */
 const LAYERS: Layer[] = [
-  { name: '참깨빵', side: 'left', y: 268, src: topBun },
-  { name: '양상추', side: 'right', y: 324, src: lettuce1 },
-  { name: '치즈', side: 'left', y: 336, src: cheese },
-  { name: '패티', side: 'right', y: 360, src: patty1 },
-  { name: '가운데 빵', side: 'left', y: 390, src: middleBun },
-  { name: '양상추', side: 'right', y: 404, src: lettuce2 },
-  { name: '패티', side: 'left', y: 430, src: patty2 },
-  { name: '아랫빵', side: 'right', y: 474, src: bottomBun },
+  { name: '참깨빵', side: 'left', y: 268, width: 318, height: 137, src: topBun },
+  { name: '양상추', side: 'right', y: 324, width: 344, height: 68, src: lettuce1 },
+  { name: '치즈', side: 'left', y: 336, width: 334, height: 59, src: cheese },
+  { name: '패티', side: 'right', y: 360, width: 321, height: 72, src: patty1 },
+  { name: '가운데 빵', side: 'left', y: 390, width: 314, height: 65, src: middleBun },
+  { name: '양상추', side: 'right', y: 404, width: 340, height: 68, src: lettuce2 },
+  { name: '패티', side: 'left', y: 430, width: 325, height: 73, src: patty2 },
+  { name: '아랫빵', side: 'right', y: 474, width: 316, height: 80, src: bottomBun },
 ];
 
 const MIDDLE = (LAYERS.length - 1) / 2;
@@ -84,10 +81,10 @@ export function BurgerArt({ className }: { className?: string }) {
                 <g className={styles.drop} style={{ '--n': index } as CSSProperties}>
                   <image
                     href={layer.src}
-                    x={0}
-                    y={0}
-                    width={640}
-                    height={700}
+                    x={CX - layer.width / 2}
+                    y={layer.y - layer.height / 2}
+                    width={layer.width}
+                    height={layer.height}
                     preserveAspectRatio="none"
                   />
                   <g className={styles.tag}>
