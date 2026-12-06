@@ -24,16 +24,16 @@
 .exploded {
   opacity: var(--exploded-opacity);
 }
-/*
- * 겹마다 가운데에서 떨어진 칸 수(--i)만큼 위아래로 벌어진다. 위 겹은 위로,
- * 아래 겹은 아래로. 살짝 기울여서 손으로 펼쳐 놓은 느낌을 낸다.
- * --e(0~1)는 히어로가 스크롤에서 뽑아 내려준다.
- */
+
 .layer {
-  transform: translateY(calc(var(--i) * 35px * var(--e, 0)))
-    rotate(calc(var(--i) * -0.45deg * var(--e, 0)));
-  transform-origin: 320px 354px;
+  transform: translateY(calc(var(--travel) * var(--e, 0)));
   will-change: transform;
+}
+
+.ingredient {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(calc(1 + (var(--open-scale) - 1) * var(--e, 0)));
 }
 
 /* 첫 화면에서 한 번, 위에서부터 차례로 떨어져 쌓인다. 이 페이지의 유일한 자동 연출이다. */
