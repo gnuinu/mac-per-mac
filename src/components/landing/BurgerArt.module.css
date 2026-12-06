@@ -1,11 +1,29 @@
 .svg {
+  --exploded-opacity: clamp(0, calc((var(--e, 0) - 0.02) * 6), 1);
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
 
+.assembled {
+  opacity: calc(1 - var(--exploded-opacity));
+}
 
+.photo {
+  animation: photo-in 700ms var(--ease-out) 200ms both;
+}
+
+@keyframes photo-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.exploded {
+  opacity: var(--exploded-opacity);
+}
 /*
  * 겹마다 가운데에서 떨어진 칸 수(--i)만큼 위아래로 벌어진다. 위 겹은 위로,
  * 아래 겹은 아래로. 살짝 기울여서 손으로 펼쳐 놓은 느낌을 낸다.
