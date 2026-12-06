@@ -22,18 +22,23 @@
 }
 
 .exploded {
+  --column-offset: 0px;
+  --magnification: 1;
   opacity: var(--exploded-opacity);
 }
 
 .layer {
-  transform: translateY(calc(var(--travel) * var(--e, 0)));
+  transform: translate(
+    calc(var(--side) * var(--column-offset) * var(--e, 0)),
+    calc(var(--travel) * var(--e, 0))
+  );
   will-change: transform;
 }
 
 .ingredient {
   transform-box: fill-box;
   transform-origin: center;
-  transform: scale(calc(1 + (var(--open-scale) - 1) * var(--e, 0)));
+  transform: scale(calc(1 + (var(--open-scale) * var(--magnification) - 1) * var(--e, 0)));
 }
 
 /* 첫 화면에서 한 번, 위에서부터 차례로 떨어져 쌓인다. 이 페이지의 유일한 자동 연출이다. */
@@ -62,6 +67,7 @@
 
 /* 이름표는 충분히 벌어진 뒤에야 보인다. 붙어 있을 땐 가리킬 틈이 없다. */
 .tag {
+  transform: translateX(calc(var(--tag-anchor) * (var(--magnification) - 1) * var(--e, 0)));
   opacity: clamp(0, calc((var(--e, 0) - 0.55) * 4), 1);
 }
 
@@ -87,5 +93,21 @@
 @media (max-width: 40rem) {
   .tagText {
     font-size: 22px;
+  }
+}
+
+/* 가로 공간이 넉넉하면 위에서부터 좌우로 번갈아 펼친다. */
+@media (min-width: 64rem) and (min-aspect-ratio: 4/3) {
+  .exploded {
+    --column-offset: 200px;
+    --magnification: 1.7;
+  }
+
+  .tagText {
+    font-size: 24px;
+  }
+
+  .shadow {
+    opacity: calc(1 - var(--e, 0));
   }
 }
