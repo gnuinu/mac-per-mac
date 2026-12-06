@@ -22,27 +22,13 @@
 }
 
 .exploded {
-  --column-offset: 0px;
-  --magnification: 1;
   opacity: var(--exploded-opacity);
 }
 
-/* 스크롤 구간을 위에서부터 조금씩 어긋나게 하고 양 끝에서 부드럽게 멈춘다. */
 .layer {
-  --phase: clamp(0, calc((var(--e, 0) - var(--spread-start)) / 0.83), 1);
-  --spread: calc(var(--phase) * var(--phase) * (3 - 2 * var(--phase)));
-  opacity: clamp(0, calc(1 - (var(--exit-distance, 0) - var(--exit-start)) / 0.1), 1);
-  transform: translate(
-    calc(var(--side) * var(--column-offset) * var(--spread) * var(--spread)),
-    calc(var(--travel) * var(--spread))
-  );
+  --lift: max(0, calc(var(--peel-progress, 0) * var(--last-start) - var(--start)));
+  transform: translateY(calc(-1px * var(--lift)));
   will-change: transform;
-}
-
-.ingredient {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(calc(1 + (var(--open-scale) * var(--magnification) - 1) * var(--spread)));
 }
 
 .shadow {
@@ -50,12 +36,12 @@
   filter: blur(6px);
   transform-origin: 320px 530px;
   transform: scaleX(calc(1 - var(--e, 0) * 0.4));
-  opacity: calc(1 - var(--e, 0) * 0.8);
+  opacity: calc(1 - var(--e, 0));
 }
 
 /* 이름표는 충분히 벌어진 뒤에야 보인다. 붙어 있을 땐 가리킬 틈이 없다. */
 .tag {
-  opacity: clamp(0, calc((var(--spread) - 0.72) * 5), 1);
+  opacity: clamp(0, calc((var(--lift) - 22) / 50), 1);
 }
 
 .tagLine {
@@ -86,17 +72,5 @@
 @media (min-width: 64rem) {
   .tag {
     display: none;
-  }
-}
-
-/* 가로 공간이 넉넉하면 위에서부터 좌우로 번갈아 펼친다. */
-@media (min-width: 64rem) and (min-aspect-ratio: 4/3) {
-  .exploded {
-    --column-offset: 200px;
-    --magnification: 1.7;
-  }
-
-  .shadow {
-    opacity: calc(1 - var(--e, 0));
   }
 }

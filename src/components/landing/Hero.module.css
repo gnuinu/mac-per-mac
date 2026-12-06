@@ -1,10 +1,11 @@
 .hero {
   /* 화면 높이 단위로 펼침과 sticky 해제 이후의 퇴장을 이어 준다. */
-  --scene-height: 1.84;
+  --scene-height: 2.65;
   --scroll-distance: calc(var(--p, 0) * var(--scene-height));
   --open-start: 0.078;
   --open-span: 0.715;
   --e: clamp(0, calc((var(--scroll-distance) - var(--open-start)) / var(--open-span)), 1);
+  --peel-progress: max(0, calc((var(--scroll-distance) - var(--open-start)) / (var(--scene-height) - 1 - var(--open-start))));
   --exit-distance: max(0, calc(var(--scroll-distance) - (var(--scene-height) - 1)));
   position: relative;
   height: calc(var(--scene-height) * 100vh);
@@ -154,9 +155,13 @@
  * 피해 아래로 내려가 있다가, 벌어지면서 가운데로 올라와 그 자리를 채운다.
  */
 .art {
+  --zoom-progress: var(--e);
+  /* 고정 구간이 끝나도 페이드 경계는 화면 위쪽에 머문다. */
+  --fade-edge: calc(var(--exit-distance) * 100vh);
+  mask-image: linear-gradient(to bottom, transparent var(--fade-edge), black calc(var(--fade-edge) + min(16vh, 8rem)));
   position: absolute;
   inset: calc(var(--nav-h) + 9.5rem) 0 0;
-  transform: translateY(calc((1 - var(--e)) * 27%)) scale(calc(1.22 - var(--e) * 0.22));
+  transform: translateY(calc((1 - var(--e)) * 27%)) scale(calc(1.22 - var(--zoom-progress) * 0.22));
   transform-origin: 50% 100%;
 }
 
@@ -201,7 +206,7 @@
 
 @media (max-width: 40rem) {
   .hero {
-    --scene-height: 1.78;
+    --scene-height: 2.4;
     --open-start: 0.06;
     --open-span: 0.55;
   }
@@ -209,6 +214,10 @@
   .actions {
     flex-direction: column;
     gap: var(--space-3);
+  }
+
+  .art {
+    --zoom-progress: min(1, calc(var(--e) * 4));
   }
 
   .scrollHint {
@@ -221,12 +230,17 @@
   .hero {
     height: auto;
     --e: 0;
+    --peel-progress: 0;
   }
 
   .sticky {
     position: relative;
     height: auto;
     min-height: 100svh;
+  }
+
+  .art {
+    mask-image: none;
   }
 
   .basis,
