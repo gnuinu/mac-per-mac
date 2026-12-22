@@ -36,6 +36,16 @@
   padding-inline: var(--space-5);
 }
 
+.home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  margin-inline: -10px calc(-1 * var(--space-5));
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -75,11 +85,14 @@
 
 @media (max-width: 40rem) {
   .inner {
-    justify-content: space-between;
     padding-inline: var(--space-4);
   }
 
   .links {
     display: none;
+  }
+
+  .trailing {
+    margin-left: auto;
   }
 }

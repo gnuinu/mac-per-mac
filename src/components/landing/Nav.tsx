@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { BurgerIcon } from '../icons/BurgerIcon';
+import { HomeLink } from './HomeLink';
 import styles from './Nav.module.css';
 
 interface Props {
@@ -54,6 +55,7 @@ export function Nav({ trailing }: Props) {
   return (
     <header className={styles.nav} data-theme={dark ? 'dark' : 'light'}>
       <div className={styles.inner}>
+        <HomeLink className={styles.home} />
         <a href="#top" className={styles.brand} aria-label="빅맥계산기, 맨 위로">
           <BurgerIcon className={styles.mark} />
           빅맥계산기
