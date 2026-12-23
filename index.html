@@ -2,6 +2,37 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // 배포 직후에는 저장된 예전 화면이 이미 지워진 코드를 찾아 하얗게 남을 수 있다.
+      // 한 번은 스스로 새로 열고, 그래도 안 되면 빈 화면 대신 안내를 보인다.
+      addEventListener(
+        'error',
+        function (event) {
+          var el = event.target;
+          if (!el || !(el.tagName === 'SCRIPT' || (el.tagName === 'LINK' && el.rel === 'stylesheet'))) return;
+          if ((el.src || el.href).indexOf('/assets/') < 0) return;
+          try {
+            var last = Number(sessionStorage.getItem('reopened') || 0);
+            if (Date.now() - last > 30000) {
+              sessionStorage.setItem('reopened', String(Date.now()));
+              location.reload();
+              return;
+            }
+          } catch (error) {
+            // 저장소를 못 쓰면 되풀이를 막을 수 없으므로 안내만 보인다.
+          }
+          var show = function () {
+            var root = document.getElementById('root');
+            if (!root || root.childElementCount) return;
+            root.innerHTML =
+              '<p style="margin:40vh 24px 0;text-align:center;font:17px/1.6 -apple-system,sans-serif">화면을 불러오지 못했습니다.<br><a href="" style="color:#1a7f4b">다시 열기</a></p>';
+          };
+          if (document.readyState === 'loading') addEventListener('DOMContentLoaded', show);
+          else show();
+        },
+        true,
+      );
+    </script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"

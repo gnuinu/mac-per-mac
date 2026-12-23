@@ -143,7 +143,7 @@ function reducer(state: State, action: Action): State {
 }
 
 export default function App() {
-  const { data, origin } = usePrices();
+  const { data, origin, loading } = usePrices();
   const [state, dispatch] = useReducer(reducer, INITIAL);
   const restored = useRef(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -295,7 +295,7 @@ export default function App() {
       <Nav
         trailing={
           <div className={styles.meta}>
-            {origin === 'fallback' ? (
+            {origin === 'fallback' && !loading ? (
               <span className={styles.offline}>오프라인</span>
             ) : null}
             <MarketPicker
