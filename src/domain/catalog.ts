@@ -8,7 +8,7 @@ export const PRICES_URL = '/data/prices.json';
 export const POPULAR_IDS = [
   'americano',
   'mac-mini',
-  'iphone-17-pro',
+  'iphone-18-pro',
   'grandeur',
   'seoul-apartment',
   'lotto',

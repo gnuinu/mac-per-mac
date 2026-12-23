@@ -61,7 +61,7 @@ const ART = {
 type ArtName = keyof typeof ART;
 
 const BY_ID: Record<string, ArtName> = {
-  'mac-mini': 'macmini', 'macbook-air': 'laptop', 'macbook-pro': 'laptop', 'iphone-17-pro': 'phone',
+  'mac-mini': 'macmini', 'macbook-air': 'laptop', 'macbook-pro': 'laptop', 'iphone-18-pro': 'phone',
   'galaxy-s26': 'phone', 'airpods-pro': 'earbuds', 'ps5-pro': 'gamepad', 'switch-2': 'handheld',
   'ipad-air': 'tablet', 'oled-tv': 'tv', ddareungi: 'bike', 'road-bike': 'bike', 'e-scooter': 'scooter',
   casper: 'car', avante: 'car', grandeur: 'car', 'tesla-model-y': 'car', 'porsche-911': 'sports',

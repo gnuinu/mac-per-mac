@@ -83,7 +83,7 @@ export function Hero({ bigMacPriceKRW, calories, heightCm, onStart }: Props) {
                   enterKeyHint="go"
                   autoComplete="off"
                   aria-label="금액(원)"
-                  placeholder="890,000"
+                  placeholder="1,499,000"
                   value={amount}
                   onChange={(event) => {
                     const digits = event.target.value.replace(/\D/g, '').slice(0, 15);
