@@ -8,10 +8,17 @@
   width: 100%;
   height: clamp(220px, 34svh, 340px);
   cursor: pointer;
-  /* 위쪽에서 스르르 나타나 떨어진다. */
-  mask-image: linear-gradient(transparent, #000 30%);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* 위쪽에서 스르르 나타나 떨어지게 덮는 막. 움직이는 그림에 마스크를 걸면 사파리가 느려진다. */
+.veil {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5.5rem;
+  background: linear-gradient(var(--surface), rgb(255 255 255 / 0));
+  pointer-events: none;
 }
 
 .legend {

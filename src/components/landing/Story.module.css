@@ -17,7 +17,6 @@
   top: 0;
   height: 100svh;
   overflow: hidden;
-  border-radius: inherit;
 }
 
 .text {
@@ -95,9 +94,11 @@
   height: 100%;
 }
 
-.stage[data-scene='1'] .canvas,
-.stage[data-scene='2'] .canvas {
-  mask-image: linear-gradient(to right, transparent, #000 14%);
+.veil {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 14%;
+  background: linear-gradient(to right, var(--night), transparent);
 }
 
 /* ── 장면 1: 가격표 ─────────────────────────────────────── */
@@ -216,7 +217,6 @@
 
 /* 스크롤만큼 도장이 하루씩 찍힌다. 막 찍힌 것은 크게 내려온다. */
 .stamp {
-  --on: clamp(0, calc((var(--sp, 0) * 1.12 - var(--k)) * 26), 1);
   position: absolute;
   inset: 24% 9% 6%;
   display: grid;
@@ -227,8 +227,16 @@
   font-size: clamp(0.75rem, 1.3vw, 0.95rem);
   font-weight: 800;
   letter-spacing: -0.03em;
-  opacity: calc(var(--on) * 0.88);
-  transform: rotate(var(--turn)) scale(calc(1.9 - var(--on) * 0.9));
+  opacity: 0;
+  transform: rotate(var(--turn)) scale(1.9);
+  transition:
+    opacity 120ms,
+    transform 200ms var(--ease-out);
+}
+
+.days li[data-on='true'] .stamp {
+  opacity: 0.88;
+  transform: rotate(var(--turn));
 }
 
 @media (max-width: 54rem) {
@@ -251,9 +259,11 @@
     top: max(33svh, 15.5rem);
   }
 
-  .stage[data-scene='1'] .canvas,
-  .stage[data-scene='2'] .canvas {
-    mask-image: linear-gradient(transparent, #000 16%);
+  .veil {
+    inset: 0 0 auto;
+    width: auto;
+    height: 16%;
+    background: linear-gradient(var(--night), transparent);
   }
 
   .string {

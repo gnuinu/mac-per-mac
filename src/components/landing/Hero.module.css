@@ -1,12 +1,7 @@
 .hero {
-  /* 화면 높이 단위로 펼침과 sticky 해제 이후의 퇴장을 이어 준다. */
+  /* 화면 몇 장만큼 스크롤할지. Hero.tsx의 scene과 같은 값이다. */
   --scene-height: 2.65;
-  --scroll-distance: calc(var(--p, 0) * var(--scene-height));
-  --open-start: 0.078;
-  --open-span: 0.715;
-  --e: clamp(0, calc((var(--scroll-distance) - var(--open-start)) / var(--open-span)), 1);
-  --peel-progress: max(0, calc((var(--scroll-distance) - var(--open-start)) / (var(--scene-height) - 1 - var(--open-start))));
-  --exit-distance: max(0, calc(var(--scroll-distance) - (var(--scene-height) - 1)));
+  --art-top: calc(var(--nav-h) + 9.5rem);
   position: relative;
   height: calc(var(--scene-height) * 100vh);
   background: var(--surface);
@@ -39,8 +34,7 @@
 }
 
 .intro {
-  opacity: clamp(0, calc(1 - var(--e) * 2.2), 1);
-  transform: translateY(calc(var(--e) * -40px));
+  will-change: transform, opacity;
 }
 
 .title {
@@ -172,8 +166,8 @@
 
 .basis {
   align-self: start;
-  opacity: clamp(0, calc((var(--e) - 0.45) * 3), 1);
-  transform: translateY(calc((1 - var(--e)) * 30px));
+  opacity: 0;
+  will-change: transform, opacity;
   pointer-events: none;
 }
 
@@ -196,15 +190,22 @@
  * 피해 아래로 내려가 있다가, 벌어지면서 가운데로 올라와 그 자리를 채운다.
  */
 .art {
-  --zoom-progress: var(--e);
-  --near: 0.08;
-  /* 고정 구간이 끝나도 페이드 경계는 화면 위쪽에 머문다. */
-  --fade-edge: calc(var(--exit-distance) * 100vh);
-  mask-image: linear-gradient(to bottom, transparent var(--fade-edge), black calc(var(--fade-edge) + min(16vh, 8rem)));
   position: absolute;
-  inset: calc(var(--nav-h) + 9.5rem) 0 0;
-  transform: translateY(calc((1 - var(--e)) * 27%)) scale(calc(1 + (1 - var(--zoom-progress)) * var(--near)));
+  inset: var(--art-top) 0 0;
+  transform: translateY(27%) scale(1.08);
   transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+/* 떠오른 재료가 제목 아래에서 사라지게 덮는 흰 막. 마스크보다 훨씬 가볍다. */
+.veil {
+  --fade: min(16vh, 8rem);
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--art-top) + var(--fade));
+  background: linear-gradient(var(--surface) calc(100% - var(--fade)), rgb(255 255 255 / 0));
+  pointer-events: none;
+  will-change: transform;
 }
 
 .scrollHint {
@@ -214,7 +215,6 @@
   translate: -50% 0;
   font-size: var(--text-xs);
   color: var(--muted);
-  opacity: clamp(0, calc(1 - var(--scroll-distance) * 10), 1);
   animation: focus 900ms var(--ease-out) 1400ms both;
 }
 
@@ -249,8 +249,6 @@
 @media (max-width: 40rem) {
   .hero {
     --scene-height: 2.4;
-    --open-start: 0.06;
-    --open-span: 0.55;
   }
 
   .actions {
@@ -259,8 +257,7 @@
   }
 
   .art {
-    --zoom-progress: min(1, calc(var(--e) * 4));
-    --near: 0.22;
+    transform: translateY(27%) scale(1.22);
   }
 
   .scrollHint {
@@ -281,6 +278,10 @@
 
 /* 휴대폰을 눕히면 세로가 모자란다. 글은 왼쪽, 버거는 오른쪽에 둔다. */
 @media (max-height: 30rem) and (min-width: 34rem) {
+  .hero {
+    --art-top: var(--nav-h);
+  }
+
   .sticky {
     justify-content: flex-start;
     padding-inline: var(--space-6);
@@ -328,8 +329,6 @@
 @media (prefers-reduced-motion: reduce) {
   .hero {
     height: auto;
-    --e: 0;
-    --peel-progress: 0;
   }
 
   .sticky {
@@ -338,11 +337,8 @@
     min-height: 100svh;
   }
 
-  .art {
-    mask-image: none;
-  }
-
   .basis,
+  .veil,
   .scrollHint {
     display: none;
   }

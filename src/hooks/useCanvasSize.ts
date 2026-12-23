@@ -22,7 +22,6 @@ export function useCanvasSize(ref: RefObject<HTMLCanvasElement>): CanvasSize | n
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.imageSmoothingQuality = 'high';
       setSize({ w, h, ctx });
     };
     fit();

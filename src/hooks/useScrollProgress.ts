@@ -7,18 +7,16 @@ export type ProgressMode =
   | 'leave';
 
 /**
- * 스크롤 위치를 0~1로 바꿔 요소의 CSS 변수 `--p`에 적는다.
+ * 스크롤 위치를 0~1로 바꿔 알려 준다. 받는 쪽은 움직일 요소의 transform과 opacity만
+ * 직접 고친다.
  *
- * 리렌더 없이 CSS가 직접 읽게 하는 것이 요점이다. 스크롤마다 React 상태를 바꾸면
- * 프레임마다 트리 전체를 다시 그리게 된다. 단계가 바뀔 때처럼 정말 상태가 필요한
- * 쪽만 `onProgress`를 받아 스스로 걸러 쓴다.
- *
- * CSS의 scroll-driven animation이 있지만 사파리 지원이 아직 고르지 않아서,
- * rAF 한 번으로 똑같은 일을 한다.
+ * CSS 변수로 흘려보내면 사파리가 구간 전체의 스타일을 매번 다시 계산하고, 스크롤마다
+ * 요소 위치를 물으면 그 계산을 그 자리에서 끝내야 한다. 그래서 변수는 쓰지 않고,
+ * 위치는 배치가 바뀔 때만 잰다.
  */
 export function useScrollProgress<T extends HTMLElement>(
   mode: ProgressMode,
-  onProgress?: (p: number) => void,
+  onProgress: (p: number) => void,
 ): RefObject<T> {
   const ref = useRef<T>(null);
   const callback = useRef(onProgress);
@@ -30,31 +28,37 @@ export function useScrollProgress<T extends HTMLElement>(
 
     let frame = 0;
     let last = -1;
+    let top = 0;
+    let span = 1;
 
-    const measure = () => {
+    const update = () => {
       frame = 0;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const span = mode === 'pinned' ? rect.height - vh : rect.height;
-      const raw = span <= 0 ? 0 : -rect.top / span;
-      const p = Math.min(1, Math.max(0, raw));
-      if (Math.abs(p - last) < 0.0005) return;
+      const p = Math.min(1, Math.max(0, (window.scrollY - top) / span));
+      if (p === last) return;
       last = p;
-      el.style.setProperty('--p', p.toFixed(4));
-      callback.current?.(p);
+      callback.current(p);
     };
-
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      top = rect.top + window.scrollY;
+      span = Math.max(1, mode === 'pinned' ? rect.height - window.innerHeight : rect.height);
+      last = -1;
+      schedule();
     };
 
     measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
     window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
+    window.addEventListener('resize', measure);
     return () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
       window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      window.removeEventListener('resize', measure);
     };
   }, [mode]);
 

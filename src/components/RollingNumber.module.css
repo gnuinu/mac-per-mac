@@ -10,8 +10,6 @@
   display: inline-block;
   height: 1em;
   overflow: hidden;
-  /* 위아래가 잘려 보이지 않게 띠 끝을 흐린다. */
-  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
 }
 
 .strip {

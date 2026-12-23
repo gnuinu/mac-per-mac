@@ -19,9 +19,13 @@ const CORNERS: readonly (readonly [number, number])[] = [
 ];
 /** 버거 하나를 이루는 점의 수. */
 const P = 5;
+/** 매 걸음 수만 번 읽는 값이라 납작한 배열로 편다. */
+const OX = Float64Array.from(CORNERS, ([ox]) => ox);
+const OY = Float64Array.from(CORNERS, ([, oy]) => oy);
 const CORE = 0.45;
-const CELL = CORE * 2;
-const radiusOf = (j: number) => (j % P === 4 ? CORE : RADIUS);
+/** 이보다 멀면 두 버거는 닿을 수 없다. 한 걸음에 움직일 만큼의 여유를 넣었다. */
+const NEAR = 1.4;
+const SLACK = 0.12;
 const GRAVITY = 26;
 const DT = 1 / 120;
 const ITERATIONS = 9;
@@ -59,7 +63,12 @@ export class PileWorld {
   private readonly y: Float64Array;
   private readonly px: Float64Array;
   private readonly py: Float64Array;
-  private readonly cells = new Map<number, number[]>();
+  /** 이번 걸음에 닿을 수 있는 동그라미의 짝. 되풀이할 때마다 다시 찾지 않는다. */
+  private pairs = new Int32Array(4096);
+  private pairCount = 0;
+  /** 가로 칸마다 버거를 줄로 이은 것. */
+  private readonly heads: Int32Array;
+  private readonly links: Int32Array;
   /** 이번 걸음에 무언가에 닿은 버거. 공중에서 멈추는 일을 막는다. */
   private readonly touching: Uint8Array;
   private quiet = 0;
@@ -75,6 +84,8 @@ export class PileWorld {
     this.px = new Float64Array(count * P);
     this.py = new Float64Array(count * P);
     this.touching = new Uint8Array(count);
+    this.heads = new Int32Array(Math.ceil(this.width / NEAR) + 2);
+    this.links = new Int32Array(count);
 
     const rand = random(seed);
     const span = seconds ?? Math.min(2.4, 0.12 * count);
@@ -122,7 +133,7 @@ export class PileWorld {
     for (let i = 0; i < this.count; i++) this.match(i, false);
   }
 
-  /** 네 점에 가장 잘 맞는 네모의 자리와 기울기를 구하고, 필요하면 점을 그 네모로 되돌린다. */
+  /** 점들에 가장 잘 맞는 자리와 기울기를 구하고, 필요하면 점을 그 모양으로 되돌린다. */
   private match(i: number, restore: boolean) {
     const { x, y, pose } = this;
     const j = i * P;
@@ -130,25 +141,32 @@ export class PileWorld {
     const cy = (y[j]! + y[j + 1]! + y[j + 2]! + y[j + 3]! + y[j + 4]! * 2) / 6;
     let dot = 0;
     let cross = 0;
-    for (let k = 0; k < P; k++) {
-      const [ox, oy] = CORNERS[k]!;
+    for (let k = 0; k < 4; k++) {
       const rx = x[j + k]! - cx;
       const ry = y[j + k]! - cy;
-      dot += ox * rx + oy * ry;
-      cross += ox * ry - oy * rx;
+      dot += OX[k]! * rx + OY[k]! * ry;
+      cross += OX[k]! * ry - OY[k]! * rx;
     }
-    const angle = Math.atan2(cross, dot);
-    pose[i * 3] = cx;
-    pose[i * 3 + 1] = cy;
-    pose[i * 3 + 2] = angle;
-    if (!restore) return;
-    const upright = this.count <= FEW ? angle * 0.997 : angle;
-    const c = Math.cos(upright);
-    const s = Math.sin(upright);
+    if (!restore) {
+      pose[i * 3] = cx;
+      pose[i * 3 + 1] = cy;
+      pose[i * 3 + 2] = Math.atan2(cross, dot);
+      return;
+    }
+    let c: number;
+    let s: number;
+    if (this.count <= FEW) {
+      const upright = Math.atan2(cross, dot) * 0.997;
+      c = Math.cos(upright);
+      s = Math.sin(upright);
+    } else {
+      const length = Math.sqrt(dot * dot + cross * cross) || 1;
+      c = dot / length;
+      s = cross / length;
+    }
     for (let k = 0; k < P; k++) {
-      const [ox, oy] = CORNERS[k]!;
-      x[j + k] = cx + ox * c - oy * s;
-      y[j + k] = cy + ox * s + oy * c;
+      x[j + k] = cx + OX[k]! * c - OY[k]! * s;
+      y[j + k] = cy + OX[k]! * s + OY[k]! * c;
     }
   }
 
@@ -168,7 +186,7 @@ export class PileWorld {
   }
 
   private substep(): number {
-    const { x, y, px, py, count, width, cells } = this;
+    const { x, y, px, py, count, width } = this;
     this.time += DT;
     let live = 0;
     while (live < count && this.startAt[live]! <= this.time) live++;
@@ -184,27 +202,23 @@ export class PileWorld {
     }
 
     this.touching.fill(0);
-    cells.clear();
-    if (!this.open) {
-      for (let j = 0; j < n; j++) {
-        const key = Math.floor(x[j]! / CELL) * 4096 + Math.floor(y[j]! / CELL);
-        const cell = cells.get(key);
-        if (cell) cell.push(j);
-        else cells.set(key, [j]);
-      }
-    }
+    this.pairCount = 0;
+    if (!this.open) this.findPairs(live);
 
     for (let it = 0; it < ITERATIONS; it++) {
-      if (!this.open) this.collide(n);
-      for (let j = 0; j < n; j++) {
-        const r = radiusOf(j);
-        if (x[j]! < r) x[j] = r;
-        else if (x[j]! > width - r) x[j] = width - r;
-        if (!this.open && y[j]! < r) {
-          y[j] = r;
-          this.touching[(j / P) | 0] = 1;
-          // 바닥에서는 미끄러지다 선다.
-          px[j] = px[j]! + (x[j]! - px[j]!) * 0.35;
+      if (!this.open) this.collide();
+      for (let i = 0; i < live; i++) {
+        for (let k = 0; k < P; k++) {
+          const j = i * P + k;
+          const r = k === 4 ? CORE : RADIUS;
+          if (x[j]! < r) x[j] = r;
+          else if (x[j]! > width - r) x[j] = width - r;
+          if (!this.open && y[j]! < r) {
+            y[j] = r;
+            this.touching[i] = 1;
+            // 바닥에서는 미끄러지다 선다.
+            px[j] = px[j]! + (x[j]! - px[j]!) * 0.35;
+          }
         }
       }
       for (let i = 0; i < live; i++) this.match(i, true);
@@ -221,50 +235,77 @@ export class PileWorld {
           x[j] = px[j]!;
           y[j] = py[j]!;
         }
-        this.match(i, false);
       } else moved = Math.max(moved, far);
+      this.match(i, false);
     }
     return moved;
   }
 
-  private collide(n: number) {
-    const { x, y, px, py, cells } = this;
-    for (let a = 0; a < n; a++) {
-      const body = (a / P) | 0;
-      const radius = radiusOf(a);
-      const gx = Math.floor(x[a]! / CELL);
-      const gy = Math.floor(y[a]! / CELL);
-      for (let ix = gx - 1; ix <= gx + 1; ix++) {
-        for (let iy = gy - 1; iy <= gy + 1; iy++) {
-          const cell = cells.get(ix * 4096 + iy);
-          if (!cell) continue;
-          for (const b of cell) {
-            if (b <= a) continue;
-            const other = (b / P) | 0;
-            if (other === body) continue;
-            const reach = radius + radiusOf(b);
-            const dx = x[b]! - x[a]!;
-            const dy = y[b]! - y[a]!;
-            const d2 = dx * dx + dy * dy;
-            if (d2 >= reach * reach || d2 < 1e-9) continue;
-            const d = Math.sqrt(d2);
-            const push = ((reach - d) / d) * 0.5;
-            this.touching[body] = 1;
-            this.touching[other] = 1;
-            x[a] = x[a]! - dx * push;
-            y[a] = y[a]! - dy * push;
-            x[b] = x[b]! + dx * push;
-            y[b] = y[b]! + dy * push;
-            // 맞닿은 면의 마찰. 서로 다른 속도를 조금씩 맞춘다.
-            const rvx = x[b]! - px[b]! - (x[a]! - px[a]!);
-            const rvy = y[b]! - py[b]! - (y[a]! - py[a]!);
-            px[a] = px[a]! - rvx * 0.05;
-            py[a] = py[a]! - rvy * 0.05;
-            px[b] = px[b]! + rvx * 0.05;
-            py[b] = py[b]! + rvy * 0.05;
-          }
+  private findPairs(live: number) {
+    const { x, y, heads, links } = this;
+    heads.fill(-1);
+    for (let i = 0; i < live; i++) {
+      const cx = x[i * P + 4]!;
+      const cy = y[i * P + 4]!;
+      const column = Math.min(heads.length - 1, Math.max(0, Math.floor(cx / NEAR)));
+      for (let c = Math.max(0, column - 1); c <= Math.min(heads.length - 1, column + 1); c++) {
+        for (let o = heads[c]!; o >= 0; o = links[o]!) {
+          const dy = y[o * P + 4]! - cy;
+          if (dy > NEAR || dy < -NEAR) continue;
+          const dx = x[o * P + 4]! - cx;
+          if (dx * dx + dy * dy < NEAR * NEAR) this.addPairs(i * P, o * P);
         }
       }
+      links[i] = heads[column]!;
+      heads[column] = i;
+    }
+  }
+
+  private addPairs(i: number, o: number) {
+    const { x, y } = this;
+    if (this.pairCount + P * P * 2 > this.pairs.length) {
+      const bigger = new Int32Array(this.pairs.length * 2);
+      bigger.set(this.pairs);
+      this.pairs = bigger;
+    }
+    for (let a = i; a < i + P; a++) {
+      const ra = a === i + 4 ? CORE : RADIUS;
+      for (let b = o; b < o + P; b++) {
+        const reach = ra + (b === o + 4 ? CORE : RADIUS) + SLACK;
+        const dx = x[b]! - x[a]!;
+        const dy = y[b]! - y[a]!;
+        if (dx * dx + dy * dy >= reach * reach) continue;
+        this.pairs[this.pairCount++] = a;
+        this.pairs[this.pairCount++] = b;
+      }
+    }
+  }
+
+  private collide() {
+    const { x, y, px, py, pairs, pairCount } = this;
+    for (let k = 0; k < pairCount; k += 2) {
+      const a = pairs[k]!;
+      const b = pairs[k + 1]!;
+      const reach = (a % P === 4 ? CORE : RADIUS) + (b % P === 4 ? CORE : RADIUS);
+      const dx = x[b]! - x[a]!;
+      const dy = y[b]! - y[a]!;
+      const d2 = dx * dx + dy * dy;
+      if (d2 >= reach * reach || d2 < 1e-9) continue;
+      const d = Math.sqrt(d2);
+      const push = ((reach - d) / d) * 0.5;
+      this.touching[(a / P) | 0] = 1;
+      this.touching[(b / P) | 0] = 1;
+      x[a] = x[a]! - dx * push;
+      y[a] = y[a]! - dy * push;
+      x[b] = x[b]! + dx * push;
+      y[b] = y[b]! + dy * push;
+      // 맞닿은 면의 마찰. 서로 다른 속도를 조금씩 맞춘다.
+      const rvx = x[b]! - px[b]! - (x[a]! - px[a]!);
+      const rvy = y[b]! - py[b]! - (y[a]! - py[a]!);
+      px[a] = px[a]! - rvx * 0.05;
+      py[a] = py[a]! - rvy * 0.05;
+      px[b] = px[b]! + rvx * 0.05;
+      py[b] = py[b]! + rvy * 0.05;
     }
   }
 

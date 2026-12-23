@@ -97,13 +97,13 @@
   --one: min(30px, calc(100cqw / var(--most)));
   width: calc(var(--units) * var(--one));
   background: var(--burger) 0 50% / var(--one) auto repeat-x;
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 1100ms var(--ease-out);
+  transform: translateX(-101%);
+  transition: transform 1100ms var(--ease-out);
   transition-delay: calc(var(--n) * 45ms);
 }
 
 .wrap[data-seen='true'] .fill {
-  clip-path: inset(0);
+  transform: none;
 }
 
 .row[aria-pressed='true'] {

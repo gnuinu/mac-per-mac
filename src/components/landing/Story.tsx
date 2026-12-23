@@ -56,6 +56,7 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props
   const tagRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
+  const painted = useRef(false);
   const render = useRef<(p: number) => void>(() => undefined);
   const size = useCanvasSize(canvasRef);
   const sprite = useBurgerSprite();
@@ -77,7 +78,7 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props
     const tape = recordPile(new PileWorld(shown, w / px, h / px, 11, 2.2));
     let timer = 0;
     const work = () => {
-      const until = performance.now() + 7;
+      const until = performance.now() + 4;
       while (performance.now() < until) {
         const next = tape.next();
         if (next.done) {
@@ -110,13 +111,14 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props
         if (value.textContent !== text) value.textContent = text;
       }
       swing(tagRef.current, scene === 0 ? t : 1);
-      cardRef.current?.style.setProperty('--sp', scene === 3 ? t.toFixed(3) : '0');
+      stamp(cardRef.current, scene === 3 ? t : 0);
 
       if (!size || !sprite) return;
       const { ctx } = size;
       if (scene === 1 && film) paintFilm(film, t);
       else if (scene === 2 && film) paintTower(film, t);
-      else ctx.clearRect(0, 0, size.w, size.h);
+      else if (painted.current) ctx.clearRect(0, 0, size.w, size.h);
+      painted.current = scene === 1 || scene === 2;
     };
 
     const paintFilm = (reel: NonNullable<typeof film>, t: number) => {
@@ -190,6 +192,7 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props
       <div className={styles.sticky}>
         <div className={styles.stage} data-scene={step} aria-hidden="true">
           <canvas ref={canvasRef} className={styles.canvas} />
+          <span className={styles.veil} />
 
           <div ref={tagRef} className={styles.hang}>
             <span className={styles.string} />
@@ -208,7 +211,7 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props
               {Array.from({ length: days.cells }, (_, i) => (
                 <li
                   key={i}
-                  style={{ '--k': i / days.cells, '--turn': `${((i * 47) % 24) - 12}deg` } as CSSProperties}
+                  style={{ '--turn': `${((i * 47) % 24) - 12}deg` } as CSSProperties}
                 >
                   <span className={styles.dayNo}>{days.hourly ? `${i + 1}h` : i * days.per + 1}</span>
                   <span className={styles.stamp}>
@@ -277,6 +280,17 @@ function swing(el: HTMLElement | null, t: number) {
   const away = clamp((t - 0.7) / 0.3);
   el.style.transform = `translateY(${(away * away * 115).toFixed(1)}vh) rotate(${(angle + away * away * 28).toFixed(2)}deg)`;
   el.style.visibility = away >= 1 ? 'hidden' : 'visible';
+}
+
+/** 스크롤만큼 도장을 하루씩 찍는다. 찍힘이 바뀐 칸만 건드린다. */
+function stamp(card: HTMLElement | null, t: number) {
+  const cells = card?.querySelector('ol')?.children;
+  if (!cells) return;
+  for (let i = 0; i < cells.length; i++) {
+    const cell = cells[i] as HTMLElement;
+    const on = t * 1.12 > (i + 0.5) / cells.length;
+    if ((cell.dataset.on === 'true') !== on) cell.dataset.on = String(on);
+  }
 }
 
 function buildDays(hours: number): { cells: number; per: number; hourly: boolean; rest: string } {

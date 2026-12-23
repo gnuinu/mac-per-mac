@@ -1,13 +1,12 @@
 .wrap {
   position: relative;
   margin: 0;
-  border-radius: var(--r-md);
-  overflow: hidden;
-  background: #c9e6f7;
 }
 
 .canvas {
   display: block;
+  border-radius: var(--r-md);
+  background: #c9e6f7;
   width: 100%;
   height: clamp(380px, 62svh, 520px);
 }

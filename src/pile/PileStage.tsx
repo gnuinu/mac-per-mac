@@ -140,6 +140,7 @@ export function PileStage({ count }: Props) {
         aria-label={`빅맥 ${formatKoreanNumber(Math.floor(count))}개가 쌓인 그림`}
         onPointerDown={poke}
       />
+      <span className={styles.veil} />
       {plan.per > 1 ? (
         <figcaption className={styles.legend}>
           그림의 버거 하나가 빅맥 {formatKoreanNumber(plan.per)}개
