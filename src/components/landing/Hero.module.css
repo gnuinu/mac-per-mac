@@ -153,10 +153,17 @@
 }
 
 .link {
+  position: relative;
   font-size: var(--text-base);
   font-weight: 500;
   color: var(--accent);
   text-decoration: none;
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  inset: -10px -8px;
 }
 
 .link:hover {
