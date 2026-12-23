@@ -8,6 +8,7 @@ import {
 import type { BigMacResult, CatalogItem } from '../../domain/types';
 import { useBurgerSprite } from '../../hooks/useBurgerSprite';
 import { canvasFont, useCanvasSize } from '../../hooks/useCanvasSize';
+import { useLandmarks } from '../../hooks/useLandmarks';
 import { useScrollProgress } from '../../hooks/useScrollProgress';
 import { drawBurger } from '../../pile/drawPile';
 import { burgerSize, planPile } from '../../pile/plan';
@@ -65,6 +66,7 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props
   const whole = result.wholeCount;
   const { shown, per } = planPile(whole);
   const stackCm = whole * burgerCm;
+  const landmarks = useLandmarks(stackCm, true);
   const height = formatHeight(result.stackHeightCm);
   const work = formatWorkTime(result.workHours);
   const days = useMemo(() => buildDays(result.workHours), [result.workHours]);
@@ -154,7 +156,7 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props
     };
 
     render.current(progress.current);
-  }, [size, sprite, film, whole, shown, per, stackCm, burgerCm, result, work.text]);
+  }, [size, sprite, landmarks, film, whole, shown, per, stackCm, burgerCm, result, work.text]);
 
   const ref = useScrollProgress<HTMLElement>('pinned', (p) => {
     progress.current = p;
@@ -205,19 +207,33 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props
 
           <div ref={cardRef} className={styles.card}>
             <p className={styles.cardTitle}>
-              출근 카드 <span>{days.per > 1 ? `한 칸에 ${days.per}일` : days.hourly ? '한 칸에 1시간' : '한 칸에 8시간'}</span>
+              출근 카드 <span>{days.per > 1 ? `한 칸에 ${days.per}일` : days.hourly ? '한 칸에 1시간' : '하루 8시간'}</span>
             </p>
-            <ol className={styles.days} style={{ '--cols': days.cells > 20 ? 8 : 5 } as CSSProperties}>
+            <p className={styles.goal}>
+              <span>살 것</span>
+              {item.name}
+            </p>
+            {days.weekly ? (
+              <p className={styles.week}>
+                {['월', '화', '수', '목', '금'].map((day) => (
+                  <span key={day}>{day}</span>
+                ))}
+              </p>
+            ) : null}
+            <ol className={styles.days} data-cells={days.cells} style={{ '--cols': days.cols } as CSSProperties}>
               {Array.from({ length: days.cells }, (_, i) => (
                 <li
                   key={i}
                   style={{ '--turn': `${((i * 47) % 24) - 12}deg` } as CSSProperties}
                 >
                   <span className={styles.dayNo}>{days.hourly ? `${i + 1}h` : i * days.per + 1}</span>
-                  <span className={styles.stamp}>
+                  <span className={styles.stamp} data-long={i === days.cells - 1 && days.rest.length > 2}>
                     {i === days.cells - 1 && days.rest ? days.rest : '출근'}
                   </span>
                 </li>
+              ))}
+              {Array.from({ length: (days.cols - (days.cells % days.cols)) % days.cols }, (_, i) => (
+                <li key={`blank${i}`} />
               ))}
             </ol>
           </div>
@@ -284,26 +300,44 @@ function swing(el: HTMLElement | null, t: number) {
 
 /** 스크롤만큼 도장을 하루씩 찍는다. 찍힘이 바뀐 칸만 건드린다. */
 function stamp(card: HTMLElement | null, t: number) {
-  const cells = card?.querySelector('ol')?.children;
-  if (!cells) return;
-  for (let i = 0; i < cells.length; i++) {
-    const cell = cells[i] as HTMLElement;
-    const on = t * 1.12 > (i + 0.5) / cells.length;
+  const list = card?.querySelector('ol');
+  if (!list) return;
+  // 줄을 채우려고 둔 빈칸에는 찍지 않는다.
+  const count = Number(list.dataset.cells);
+  for (let i = 0; i < count; i++) {
+    const cell = list.children[i] as HTMLElement;
+    const on = t * 1.12 > (i + 0.5) / count;
     if ((cell.dataset.on === 'true') !== on) cell.dataset.on = String(on);
   }
 }
 
-function buildDays(hours: number): { cells: number; per: number; hourly: boolean; rest: string } {
+interface Days {
+  cells: number;
+  cols: number;
+  /** 한 칸이 며칠인지. */
+  per: number;
+  hourly: boolean;
+  /** 월화수목금으로 줄을 맞출 수 있는지. */
+  weekly: boolean;
+  rest: string;
+}
+
+function buildDays(hours: number): Days {
   if (hours < HOURS_PER_DAY) {
-    return { cells: Math.max(1, Math.ceil(hours)), per: 1, hourly: true, rest: '' };
+    const cells = Math.max(1, Math.ceil(hours));
+    return { cells, cols: 4, per: 1, hourly: true, weekly: false, rest: '' };
   }
   const days = hours / HOURS_PER_DAY;
   const per = Math.max(1, Math.ceil(days / MAX_DAYS));
   const left = Math.round((days - Math.floor(days)) * HOURS_PER_DAY);
+  const cells = Math.ceil(days / per - 0.001);
+  const weekly = per === 1 && cells <= 20;
   return {
-    cells: Math.ceil(days / per - 0.001),
+    cells,
+    cols: weekly ? 5 : 8,
     per,
     hourly: false,
+    weekly,
     rest: per === 1 && left > 0 ? `${left}시간` : '',
   };
 }

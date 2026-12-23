@@ -1,6 +1,7 @@
 import { drawBitten } from '../pile/drawPile';
 import type { BurgerSprite } from '../pile/sprite';
 import { ALTITUDES, EARTH_RADIUS_CM, LANDMARK_ART, MOON } from './landmarks';
+import { landmarkSprite } from './sprites';
 
 export interface TowerScene {
   /** 쌓은 높이(cm)와 버거 하나의 높이. */
@@ -86,12 +87,39 @@ function sky(ctx: CanvasRenderingContext2D, w: number, h: number, seenCm: number
   return space;
 }
 
-function tag(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, light: boolean, alpha: number, w: number) {
+function tag(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, light: boolean, alpha: number, w: number, from = 0) {
   ctx.globalAlpha = alpha;
   const half = ctx.measureText(text).width / 2;
-  const cx = clamp(x, half + 10, w - half - 10);
+  const cx = clamp(x, from + half + 10, w - half - 10);
   ctx.fillStyle = light ? 'rgba(255,255,255,.82)' : 'rgba(29,29,31,.82)';
+  // 뒤에 설산이 있어도 읽히게 하늘빛 테두리를 두른다.
+  if (!light) {
+    ctx.strokeStyle = 'rgba(226,241,250,.72)';
+    ctx.lineWidth = 3.5;
+    ctx.lineJoin = 'round';
+    ctx.strokeText(text, cx, y);
+  }
   ctx.fillText(text, cx, y);
+  ctx.globalAlpha = 1;
+}
+
+let shade: HTMLCanvasElement | null = null;
+
+/** 땅에 닿는 자리의 그림자. 없으면 떠 있는 것처럼 보인다. 한 번 만들어 늘려 쓴다. */
+function contact(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, alpha: number) {
+  if (!shade) {
+    shade = document.createElement('canvas');
+    shade.width = shade.height = 64;
+    const c = shade.getContext('2d')!;
+    const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(0,0,0,.62)');
+    g.addColorStop(0.45, 'rgba(0,0,0,.34)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 64, 64);
+  }
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(shade, x - width / 2, y - height / 2, width, height);
   ctx.globalAlpha = 1;
 }
 
@@ -171,8 +199,15 @@ export function drawTower(
     ? space > 0.45 ? '#1f4f8c' : '#23262f'
     : space > 0.45 ? '#2f7fc4' : '#b9cf9c';
   ctx.fillStyle = soil;
-  if (earth > w * 40) ctx.fillRect(0, ground, w, h - ground);
-  else {
+  if (earth > w * 40) {
+    if (space < 0.45) {
+      const g = ctx.createLinearGradient(0, ground, 0, h);
+      g.addColorStop(0, scene.night ? '#2b2e39' : '#c4d6a8');
+      g.addColorStop(1, scene.night ? '#0d0e13' : '#a3bd84');
+      ctx.fillStyle = g;
+    }
+    ctx.fillRect(0, ground, w, h - ground);
+  } else {
     const r = Math.max(earth, 7);
     ctx.beginPath();
     ctx.arc(x, ground + r, r, 0, Math.PI * 2);
@@ -182,21 +217,29 @@ export function drawTower(
     ctx.stroke();
   }
 
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // 이름표가 탑 뒤로 숨지 않게 탑의 폭을 먼저 안다.
+  const burgerWide = Math.max(scene.burgerCm * scale, MIN_TILE) / sprite.ratio;
   // 큰 것부터 뒤에 세운다. 배율이 맞지 않는 것은 그리지 않는다.
   for (let i = LANDMARK_ART.length - 1; i >= 0; i--) {
     const art = LANDMARK_ART[i]!;
     const px = art.cm * scale;
     if (px < 5 || (art.x - art.width / 2) * scale + x > w) continue;
-    const alpha = clamp((px - 5) / 9);
-    ctx.save();
+    const picture = landmarkSprite(art, scene.night);
+    if (!picture) continue;
+    // 탑보다 높은 산은 멀리 있는 배경이라 하늘에 묻는다.
+    const far = art.cm > 100_000 && art.cm > scene.stackCm ? 0.5 : 1;
+    const alpha = clamp((px - 5) / 9) * far;
+    const wide = px * picture.ratio;
+    const cx = x + art.x * scale;
+    // 산은 땅에서 솟은 것이라 그림자가 없다.
+    if (art.cm < 100_000) contact(ctx, cx, ground, wide * 1.12, Math.min(wide * 0.16, 14), alpha);
     ctx.globalAlpha = alpha;
-    ctx.translate(x + art.x * scale, ground);
-    ctx.scale(scale, -scale);
-    art.draw(ctx, scene.night);
-    ctx.restore();
+    ctx.drawImage(picture.pick(px * dpr), cx - wide / 2, ground - px, wide, px);
+    ctx.globalAlpha = 1;
     const labelY = ground - px - 10;
     const shown = x + art.x * scale > w - 12 ? 0 : clamp((px - 44) / 20) * clamp((labelY - 16) / 26);
-    if (shown > 0) tag(ctx, art.name, x + art.x * scale, labelY, light, shown * labels, w);
+    if (shown > 0) tag(ctx, `${art.name} ${art.tall}`, x + art.x * scale, labelY, light, shown * labels, w, x + burgerWide / 2);
   }
 
   // 탑
@@ -205,12 +248,13 @@ export function drawTower(
   const tile = real * group;
   const width = tile / sprite.ratio;
   const top = ground - scene.stackCm * scale;
-  const img = sprite.pick(width * Math.min(window.devicePixelRatio || 1, 2));
+  const img = sprite.pick(width * dpr);
   const step = tile;
   const first = Math.max(0, Math.floor((ground - h - 20) / step));
   const total = scene.stackCm / (scene.burgerCm * group);
   // 크게 보일 때는 남은 한 조각을 베어 문 버거로, 작을 때는 높이에 맞춰 자른다.
   const bitten = group === 1 && tile > 26;
+  if (total > 0) contact(ctx, x, ground, width * 1.5, Math.min(width * 0.3, 26), 1);
   ctx.save();
   if (!bitten) {
     ctx.beginPath();

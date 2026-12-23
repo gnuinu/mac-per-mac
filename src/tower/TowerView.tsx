@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { formatKoreanNumber } from '../domain/format';
 import { useBurgerSprite } from '../hooks/useBurgerSprite';
 import { canvasFont, useCanvasSize } from '../hooks/useCanvasSize';
+import { useLandmarks } from '../hooks/useLandmarks';
 import { useInView } from '../hooks/useInView';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { cameraAt, drawTower } from './draw';
@@ -20,6 +21,7 @@ export function TowerView({ stackCm, burgerCm, value, analogy }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const size = useCanvasSize(ref);
   const sprite = useBurgerSprite();
+  const landmarks = useLandmarks(stackCm, false);
   const reduced = useReducedMotion();
   const [wrap, seen] = useInView<HTMLElement>(0.35);
   const [take, setTake] = useState(0);
@@ -27,7 +29,7 @@ export function TowerView({ stackCm, burgerCm, value, analogy }: Props) {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (!size || !sprite) return;
+    if (!size || !sprite || !landmarks) return;
     const { ctx, w, h } = size;
     const font = canvasFont();
     const scene = { stackCm, burgerCm, night: false };
@@ -61,7 +63,7 @@ export function TowerView({ stackCm, burgerCm, value, analogy }: Props) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [size, sprite, seen, reduced, stackCm, burgerCm, take]);
+  }, [size, sprite, landmarks, seen, reduced, stackCm, burgerCm, take]);
 
   return (
     <figure ref={wrap} className={styles.wrap}>

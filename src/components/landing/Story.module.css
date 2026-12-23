@@ -2,7 +2,9 @@
  * 이 페이지에서 유일하게 검은 구간. 첫 장면이 아직 꽂혀 있을 때 그 위로 덮으며
  * 올라온다. 그래야 재료가 다 걷힌 뒤의 빈 화면을 지나지 않는다.
  */
+/* --grain은 가격표와 출근 카드에 깔리는 종이 결이다. */
 .story {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75 .5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .24 0 0 0 0 .1 0 0 0 .4 -.16'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   position: relative;
   z-index: 2;
   margin-top: -62vh;
@@ -131,6 +133,7 @@
   color: #35281a;
   background:
     radial-gradient(circle at 50% 26px, var(--night) 0 7px, #b98f4d 7.5px 12px, transparent 12.5px),
+    var(--grain),
     linear-gradient(170deg, #fbe9c4, #f0d199);
   clip-path: polygon(18% 0, 82% 0, 100% 3.4rem, 100% 100%, 0 100%, 0 3.4rem);
 }
@@ -152,16 +155,22 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ── 장면 4: 출근 카드 ──────────────────────────────────── */
+/* ── 장면 4: 출근 카드 ────────────────────────────────────
+ * 초록 잉크로 인쇄한 누런 종이에 빨간 도장. 귀퉁이가 잘리고 구멍이 뚫려 있다.
+ */
 .card {
+  --print: #2f6a55;
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(88%, 27rem);
-  padding: 1.4rem 1.3rem 1.5rem;
-  color: #35281a;
-  background: linear-gradient(170deg, #fbe9c4, #f0d199);
-  border-radius: 6px;
+  width: min(88%, 25rem);
+  padding: 2.6rem 1.4rem 1.5rem;
+  color: #2b2118;
+  background:
+    radial-gradient(circle at 50% 1.35rem, var(--night) 0 0.42rem, rgb(120 84 40 / 0.35) 0.45rem, transparent 0.62rem),
+    var(--grain),
+    linear-gradient(168deg, #fbeed2, #f4e1ba 62%, #ead2a2);
+  clip-path: polygon(0 0, calc(100% - 1.7rem) 0, 100% 1.7rem, 100% 100%, 0 100%);
   opacity: 0;
   transform: translate(-50%, 20%) rotate(3deg);
   transition:
@@ -178,55 +187,96 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding-bottom: 0.7rem;
-  border-bottom: 2px solid #35281a;
-  font-size: 1.15rem;
+  color: var(--print);
+  font-size: 1.5rem;
   font-weight: 800;
+  letter-spacing: -0.04em;
 }
 
 .cardTitle span {
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* 서식의 빈칸에 적어 넣은 것처럼. */
+.goal {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  margin-top: 0.5rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--print);
+  font-weight: 700;
+}
+
+.goal span {
+  color: var(--print);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin-top: 0.9rem;
+  color: #fbeed2;
+  background: var(--print);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.75;
+  text-align: center;
 }
 
 .days {
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
-  margin: 0.8rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid rgb(53 40 26 / 0.25);
-  border-left: 1px solid rgb(53 40 26 / 0.25);
+  border-left: 1px solid var(--print);
+}
+
+.goal + .days {
+  margin-top: 0.9rem;
+  border-top: 1px solid var(--print);
 }
 
 .days li {
   position: relative;
+  container-type: inline-size;
   aspect-ratio: 1;
-  border-right: 1px solid rgb(53 40 26 / 0.25);
-  border-bottom: 1px solid rgb(53 40 26 / 0.25);
+  border-right: 1px solid var(--print);
+  border-bottom: 1px solid var(--print);
 }
 
 .dayNo {
   position: absolute;
-  top: 4px;
-  left: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  opacity: 0.6;
+  top: 2px;
+  left: 4px;
+  color: var(--print);
+  font-size: clamp(0.55rem, 20cqw, 0.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 /* 스크롤만큼 도장이 하루씩 찍힌다. 막 찍힌 것은 크게 내려온다. */
 .stamp {
   position: absolute;
-  inset: 24% 9% 6%;
+  right: 5%;
+  bottom: 5%;
+  width: 76%;
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
-  border: 2.5px solid #c2372c;
-  border-radius: 50%;
-  color: #c2372c;
-  font-size: clamp(0.75rem, 1.3vw, 0.95rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  color: #c4301f;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23c4301f'%3E%3Ccircle cx='50' cy='50' r='45' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='37.5' stroke-width='2'/%3E%3C/svg%3E") center / 100% no-repeat;
+  font-size: 0.8rem;
+  font-size: 25cqw;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.06em;
   opacity: 0;
   transform: rotate(var(--turn)) scale(1.9);
   transition:
@@ -234,8 +284,21 @@
     transform 200ms var(--ease-out);
 }
 
+.stamp[data-long='true'] {
+  font-size: 0.65rem;
+  font-size: 19cqw;
+}
+
+/* 잉크가 덜 묻은 자리. */
+.stamp::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%23f6e6c5'%3E%3Ccircle cx='22' cy='17' r='1.6'/%3E%3Ccircle cx='71' cy='10' r='2.6'/%3E%3Ccircle cx='88' cy='70' r='2.4'/%3E%3Ccircle cx='30' cy='90' r='1.5'/%3E%3Ccircle cx='12' cy='64' r='1.3'/%3E%3Ccircle cx='36' cy='44' r='1.5'/%3E%3Ccircle cx='58' cy='57' r='1.7'/%3E%3Ccircle cx='66' cy='41' r='1.2'/%3E%3Ccircle cx='43' cy='60' r='1.1'/%3E%3Ccircle cx='51' cy='47' r='1'/%3E%3Ccircle cx='29' cy='55' r='1.2'/%3E%3Ccircle cx='74' cy='52' r='1.3'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+
 .days li[data-on='true'] .stamp {
-  opacity: 0.88;
+  opacity: 0.92;
   transform: rotate(var(--turn));
 }
 
@@ -271,9 +334,30 @@
   }
 
   .card {
-    top: 44%;
-    width: min(86%, 21rem);
-    padding: 1rem;
+    top: 45%;
+    width: min(82%, 19rem);
+    padding: 2.3rem 1.1rem 1.1rem;
+  }
+}
+
+/* 키가 작은 휴대폰에서는 카드가 숫자에 닿지 않게 줄인다. */
+@media (max-width: 54rem) and (max-height: 42rem) {
+  .card {
+    top: 49%;
+    width: 13.5rem;
+    padding: 1.9rem 0.9rem 0.9rem;
+  }
+
+  .cardTitle {
+    font-size: 1.15rem;
+  }
+
+  .goal {
+    display: none;
+  }
+
+  .week {
+    margin-top: 0.4rem;
   }
 }
 
@@ -307,13 +391,22 @@
 
   .card {
     top: 50%;
-    width: 15rem;
-    padding: 0.6rem;
+    width: 13rem;
+    padding: 0.7rem;
+    background: var(--grain), linear-gradient(168deg, #fbeed2, #ead2a2);
   }
 
-  .stamp {
-    font-size: 0.6rem;
-    border-width: 1.5px;
+  .goal {
+    display: none;
+  }
+
+  .cardTitle {
+    font-size: 1rem;
+  }
+
+  .week {
+    margin-top: 0.4rem;
+    line-height: 1.4;
   }
 }
 
