@@ -1,3 +1,4 @@
+import { bitten } from './bite';
 import type { BurgerSprite } from './sprite';
 
 /** 버거 하나를 가운데 좌표와 기울기로 그린다. 기울기는 반시계가 +다. */
@@ -31,25 +32,11 @@ export function drawBitten(
   left: number,
   ghost = 0.16,
 ) {
-  ctx.save();
   if (ghost > 0) {
-    ctx.globalAlpha = ghost;
+    ctx.save();
+    ctx.globalAlpha *= ghost;
     ctx.drawImage(img, x, y, w, h);
-    ctx.globalAlpha = 1;
+    ctx.restore();
   }
-  const edge = x + w * left;
-  const bites = 4;
-  const r = h / bites / 2;
-  ctx.beginPath();
-  ctx.moveTo(x - 4, y - 4);
-  ctx.lineTo(edge, y - 4);
-  for (let i = 0; i < bites; i++) {
-    ctx.arc(edge + r * 0.35, y + r * (2 * i + 1), r * 1.06, -Math.PI / 2, Math.PI / 2, true);
-  }
-  ctx.lineTo(edge, y + h + 4);
-  ctx.lineTo(x - 4, y + h + 4);
-  ctx.closePath();
-  ctx.clip();
-  ctx.drawImage(img, x, y, w, h);
-  ctx.restore();
+  ctx.drawImage(bitten(img, left), x, y, w, h);
 }
