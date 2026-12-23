@@ -1,5 +1,5 @@
 import type { CatalogItem } from '../domain/types';
-import { Glyph } from './pixel/Glyph';
+import { ItemIcon } from './item/ItemIcon';
 import styles from './PresetChips.module.css';
 
 interface Props {
@@ -20,7 +20,7 @@ export function PresetChips({ items, activeId, onPick }: Props) {
           aria-pressed={item.id === activeId}
           onClick={() => onPick(item)}
         >
-          <Glyph item={item} size={12} className={styles.glyph} />
+          <ItemIcon item={item} size={18} className={styles.glyph} />
           {item.name}
         </button>
       ))}

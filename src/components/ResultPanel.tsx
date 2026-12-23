@@ -10,9 +10,9 @@ import {
 } from '../domain/format';
 import type { BigMacResult } from '../domain/types';
 import type { PriceLookupResult } from '../services/priceLookup';
-import { HeightCompare } from './HeightCompare';
+import { PileStage } from '../pile/PileStage';
+import { TowerView } from '../tower/TowerView';
 import { RollingNumber } from './RollingNumber';
-import { MetricRow } from './MetricRow';
 import styles from './ResultPanel.module.css';
 
 interface Props {
@@ -65,7 +65,7 @@ export function ResultPanel({
         ) : null}
       </div>
 
-      <div>
+      <div className={styles.lead}>
         <p className={styles.headline}>
           {/* 값이 바뀔 때마다 바뀐 자리만 굴러간다. 무엇이 달라졌는지가 눈에 보인다. */}
           <RollingNumber
@@ -77,41 +77,7 @@ export function ResultPanel({
         <p className={styles.scale}>{SCALE_LABELS[result.scale]}</p>
       </div>
 
-      {/*
-        지표보다 먼저 보여준다. 세로가 짧은 휴대폰에서 첫 화면에 남아야 할 것은
-        큰 숫자와 이 그림이고, 세 줄짜리 수치는 스크롤해서 봐도 되는 참고 정보다.
-      */}
-      <HeightCompare
-        stackCm={result.stackHeightCm}
-        comparison={height.comparison}
-        burgerCount={result.count}
-      />
-
-      <hr className={styles.rule} />
-
-      <div className={styles.metrics}>
-        {/* 지표는 순차로 스며 나오게 한다. reduced-motion은 reset.css가 죽인다. */}
-        <MetricRow
-          label="총 열량"
-          value={formatCalories(result.calories)}
-          sub={formatCaloriesAnalogy(result.calories)}
-          delayMs={0}
-        />
-        <MetricRow
-          label="쌓은 높이"
-          value={height.value}
-          sub={height.analogy}
-          delayMs={60}
-        />
-        <MetricRow
-          label="필요 노동시간"
-          value={work.text}
-          delayMs={120}
-          {...(work.note ? { sub: work.note } : {})}
-        />
-      </div>
-
-      <hr className={styles.rule} />
+      <PileStage count={result.count} />
 
       {result.remainderKRW > 0 && result.wholeCount > 0 ? (
         <p className={styles.remainder}>
@@ -127,6 +93,30 @@ export function ResultPanel({
           모자라요.
         </p>
       ) : null}
+
+      {result.wholeCount >= 2 ? (
+        <TowerView
+          stackCm={result.stackHeightCm}
+          burgerCm={result.stackHeightCm / result.count}
+          value={height.value}
+          analogy={height.analogy}
+        />
+      ) : null}
+
+      <dl className={styles.facts}>
+        <div>
+          <dt>다 먹으면</dt>
+          <dd className="tnum">{formatCalories(result.calories)}</dd>
+          <dd className={styles.sub}>{formatCaloriesAnalogy(result.calories)}</dd>
+        </div>
+        <div>
+          <dt>벌려면</dt>
+          <dd className="tnum">{work.text}</dd>
+          <dd className={styles.sub}>
+            {work.note ? `${work.note}, 최저시급으로` : '최저시급으로 일해서'}
+          </dd>
+        </div>
+      </dl>
 
       {lookup?.note || lookup?.sourceUrl ? (
         <p className={styles.note}>

@@ -168,6 +168,7 @@ export function formatCaloriesAnalogy(kcal: number): string {
 
 /** 소수 1자리까지 보여주되, 정수면 소수점을 떼어낸다. */
 function trim1(n: number): string {
+  if (n >= 10_000) return formatKoreanNumber(Math.round(n));
   const fixed = n.toFixed(1);
   return fixed.endsWith('.0') ? withCommas(Number(fixed)) : fixed;
 }
@@ -188,10 +189,10 @@ export const LANDMARKS: readonly Landmark[] = [
   { id: 'lotteTower', name: '롯데월드타워', cm: 55_500, counter: '개' },
   { id: 'hallasan', name: '한라산', cm: 194_700, counter: '개' },
   { id: 'everest', name: '에베레스트', cm: 884_800, counter: '개' },
-  { id: 'stratosphere', name: '성층권', cm: 5_000_000, counter: '개' },
-  { id: 'karman', name: '카르만 선', cm: 10_000_000, counter: '개' },
-  { id: 'iss', name: 'ISS 궤도', cm: 40_800_000, counter: '개' },
-  { id: 'moon', name: '달까지 거리', cm: 38_440_000_000, counter: '개' },
+  { id: 'stratosphere', name: '성층권', cm: 5_000_000, counter: '배' },
+  { id: 'karman', name: '카르만 선', cm: 10_000_000, counter: '배' },
+  { id: 'iss', name: 'ISS 궤도', cm: 40_800_000, counter: '배' },
+  { id: 'moon', name: '달까지 거리', cm: 38_440_000_000, counter: '배' },
 ];
 
 /**

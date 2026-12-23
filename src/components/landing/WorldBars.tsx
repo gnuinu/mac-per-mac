@@ -4,11 +4,13 @@ import { formatKoreanNumber, formatWon } from '../../domain/format';
 import { bigMacPriceKRW, formatMarketPrice, groupMarkets } from '../../domain/market';
 import type { Market } from '../../domain/types';
 import { useInView } from '../../hooks/useInView';
+import { planPile } from '../../pile/plan';
+import burger from '../../assets/burger/assembled.webp';
 import styles from './WorldBars.module.css';
 
 /**
- * 열 개가 안 되면 소수 한 자리까지 적는다. 막대 길이는 다른데 전부 "0개"라고
- * 적혀 있으면 막대가 거짓말하는 것처럼 보인다.
+ * 열 개가 안 되면 소수 한 자리까지 적는다. 버거 줄 길이는 다른데 전부 "0개"라고
+ * 적혀 있으면 그림이 거짓말하는 것처럼 보인다.
  */
 function formatShare(count: number): string {
   if (count < 10) return (Math.floor(count * 10) / 10).toFixed(1).replace(/\.0$/, '');
@@ -24,7 +26,7 @@ interface Props {
 }
 
 /**
- * 같은 금액을 나라·시절마다 빅맥으로 세어 막대로 늘어놓는다. 막대를 누르면
+ * 같은 금액을 나라·시절마다 빅맥으로 세어 버거로 늘어놓는다. 줄을 누르면
  * 그 나라가 기준이 되어 위의 계산이 전부 다시 된다. 헤더의 나라 고르기와 같은
  * 일을 하지만, 여기서는 고르기 전에 차이가 먼저 눈에 들어온다.
  */
@@ -50,7 +52,7 @@ export function WorldBars({ markets, selected, subject, priceKRW, onSelect }: Pr
       </h2>
       <p className={styles.lede}>
         {subject} {formatWon(priceKRW)}이 어디서, 언제 쓰이느냐에 따라 이만큼 달라집니다.
-        막대를 누르면 그곳이 기준이 됩니다.
+        누르면 그곳이 기준이 됩니다.
       </p>
 
       <div className={styles.groups}>
@@ -61,7 +63,8 @@ export function WorldBars({ markets, selected, subject, priceKRW, onSelect }: Pr
               count: toBigMacs(priceKRW, bigMacPriceKRW(market)).count,
             }))
             .sort((a, b) => b.count - a.count);
-          const max = Math.max(...rows.map((r) => r.count), 1);
+          const max = Math.max(...rows.map((r) => r.count), 0.1);
+          const { per } = planPile(max, 6);
 
           return (
             <div key={group.key} className={styles.group}>
@@ -78,8 +81,10 @@ export function WorldBars({ markets, selected, subject, priceKRW, onSelect }: Pr
                         onClick={() => onSelect(market)}
                         style={
                           {
-                            '--w': Math.max(0.02, count / max),
+                            '--units': count / per,
+                            '--most': Math.ceil(max / per),
                             '--n': index,
+                            '--burger': `url(${burger})`,
                           } as CSSProperties
                         }
                       >
@@ -100,6 +105,9 @@ export function WorldBars({ markets, selected, subject, priceKRW, onSelect }: Pr
                   );
                 })}
               </ul>
+              {per > 1 ? (
+                <p className={styles.legend}>그림의 버거 하나가 {formatKoreanNumber(per)}개</p>
+              ) : null}
             </div>
           );
         })}

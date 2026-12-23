@@ -41,7 +41,7 @@ export function ShareBar({
   async function shareImage() {
     setBusy(true);
     try {
-      const canvas = renderCard({
+      const canvas = await renderCard({
         subject,
         priceKRW,
         bigMacPriceKRW,

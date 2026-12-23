@@ -229,6 +229,15 @@ export default function App() {
     document.getElementById('calc')?.scrollIntoView({ behavior: 'smooth' });
   }
 
+  /** 첫 화면에서 넣은 금액의 답으로 바로 간다. 긴 이야기를 훑고 지나가게 하지 않는다. */
+  function jumpToResult() {
+    requestAnimationFrame(() => {
+      const narrow = window.matchMedia('(max-width: 54rem)').matches;
+      const target = narrow ? panelRef.current : document.getElementById('calc');
+      target?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+  }
+
   /*
    * 좁은 화면에서는 결과가 입력 아래에 있다. 무언가 골랐는데 화면이 그대로면
    * 아무 일도 안 일어난 것처럼 보이므로, 결과가 화면 아래쪽에 있을 때만 끌어올린다.
@@ -305,7 +314,10 @@ export default function App() {
           bigMacPriceKRW={bigMacPriceKRW(market)}
           calories={data.bigMac.caloriesPerUnit}
           heightCm={data.bigMac.heightCm}
-          onStart={scrollToCalc}
+          onStart={(priceKRW) => {
+            if (priceKRW !== null) dispatch({ type: 'amount', priceKRW });
+            jumpToResult();
+          }}
         />
 
         {example ? (
@@ -314,6 +326,7 @@ export default function App() {
             result={example.result}
             bigMacPriceKRW={bigMacPriceKRW(market)}
             wageKRW={minimumWageKRW(market)}
+            burgerCm={data.bigMac.heightCm}
           />
         ) : null}
 

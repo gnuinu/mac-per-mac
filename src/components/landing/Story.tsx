@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   formatHeight,
   formatKoreanNumber,
@@ -6,10 +6,14 @@ import {
   formatWorkTime,
 } from '../../domain/format';
 import type { BigMacResult, CatalogItem } from '../../domain/types';
+import { useBurgerSprite } from '../../hooks/useBurgerSprite';
+import { canvasFont, useCanvasSize } from '../../hooks/useCanvasSize';
 import { useScrollProgress } from '../../hooks/useScrollProgress';
-import { HeightCompare } from '../HeightCompare';
-import { RollingNumber } from '../RollingNumber';
-import { Glyph } from '../pixel/Glyph';
+import { drawBurger } from '../../pile/drawPile';
+import { burgerSize, planPile } from '../../pile/plan';
+import { PileWorld, recordPile, type PileFilm } from '../../pile/world';
+import { cameraAt, drawTower } from '../../tower/draw';
+import { ItemIcon } from '../item/ItemIcon';
 import styles from './Story.module.css';
 
 interface Props {
@@ -17,39 +21,162 @@ interface Props {
   result: BigMacResult;
   bigMacPriceKRW: number;
   wageKRW: number;
+  burgerCm: number;
 }
 
-/** 점 하나가 빅맥 몇 개인지 정할 때 넘지 않을 점 개수. */
-const MAX_DOTS = 240;
-const MAX_BLOCKS = 48;
 const HOURS_PER_DAY = 8;
+const MAX_DAYS = 40;
+/** 장면마다 스크롤을 얼마나 쓸지. 쏟아지고 물러나는 장면을 길게 본다. */
+const SPANS = [0.7, 1.25, 1.75, 1.1];
+const TOTAL = SPANS.reduce((a, b) => a + b, 0);
 
-interface Step {
-  heading: string;
-  body: string;
-  value: string;
-  visual: ReactNode;
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const ease = (t: number) => t * t * (3 - 2 * t);
+
+/** 전체 진행을 몇 번째 장면의 어디쯤인지로 바꾼다. */
+function locate(p: number): [number, number] {
+  let at = clamp(p) * TOTAL;
+  for (let i = 0; i < SPANS.length; i++) {
+    const span = SPANS[i]!;
+    if (at < span || i === SPANS.length - 1) return [i, Math.min(1, at / span)];
+    at -= span;
+  }
+  return [SPANS.length - 1, 1];
 }
 
 /**
- * 계산 한 번을 네 장면으로 풀어 보여 준다. 화면에 꽂힌 채로 스크롤하면 장면이
- * 바뀌고, 장면 안에서도 점·칸이 스크롤만큼 차오른다. 숫자는 전부 진짜 데이터에서
- * 계산하므로, 가격이나 기준 나라가 바뀌면 이야기도 따라 바뀐다.
+ * 계산 한 번을 네 장면으로 풀어 보여 준다. 스크롤이 곧 재생 막대라서 되돌리면
+ * 쏟아진 버거가 도로 올라간다. 숫자는 전부 진짜 데이터에서 계산하므로, 가격이나
+ * 기준 나라가 바뀌면 이야기도 따라 바뀐다.
  */
-export function Story({ item, result, bigMacPriceKRW, wageKRW }: Props) {
+export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props) {
   const [step, setStep] = useState(0);
-  const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const valueRef = useRef<HTMLParagraphElement>(null);
+  const tagRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const progress = useRef(0);
+  const render = useRef<(p: number) => void>(() => undefined);
+  const size = useCanvasSize(canvasRef);
+  const sprite = useBurgerSprite();
+  const [film, setFilm] = useState<{ film: PileFilm; px: number } | null>(null);
 
-  const steps = buildSteps({ item, result, bigMacPriceKRW, wageKRW });
-  const count = steps.length;
+  const whole = result.wholeCount;
+  const { shown, per } = planPile(whole);
+  const stackCm = whole * burgerCm;
+  const height = formatHeight(result.stackHeightCm);
+  const work = formatWorkTime(result.workHours);
+  const days = useMemo(() => buildDays(result.workHours), [result.workHours]);
+
+  // 녹화는 화면이 멈칫하지 않게 조금씩 나눠 한다.
+  const w = size?.w ?? 0;
+  const h = size?.h ?? 0;
+  useEffect(() => {
+    if (w === 0 || shown === 0) return;
+    const px = burgerSize(shown, w, h * 0.86);
+    const tape = recordPile(new PileWorld(shown, w / px, h / px, 11, 2.2));
+    let timer = 0;
+    const work = () => {
+      const until = performance.now() + 7;
+      while (performance.now() < until) {
+        const next = tape.next();
+        if (next.done) {
+          setFilm({ film: next.value, px });
+          return;
+        }
+      }
+      timer = window.setTimeout(work, 12);
+    };
+    timer = window.setTimeout(work, 400);
+    return () => window.clearTimeout(timer);
+  }, [w, h, shown]);
+
+  useEffect(() => {
+    const font = canvasFont();
+    render.current = (p) => {
+      const [scene, t] = locate(p);
+      const value = valueRef.current;
+      if (value) {
+        const text =
+          scene === 0
+            ? ''
+            : scene === 1
+              ? `${formatKoreanNumber(Math.round(whole * landed(film?.film, t, shown)))}개`
+              : scene === 2
+                ? formatHeight(result.stackHeightCm * clamp(t / 0.3)).value
+                : t > 0.88
+                  ? work.text
+                  : formatWorkTime(result.workHours * Math.max(0.02, t / 0.88)).text;
+        if (value.textContent !== text) value.textContent = text;
+      }
+      swing(tagRef.current, scene === 0 ? t : 1);
+      cardRef.current?.style.setProperty('--sp', scene === 3 ? t.toFixed(3) : '0');
+
+      if (!size || !sprite) return;
+      const { ctx } = size;
+      if (scene === 1 && film) paintFilm(film, t);
+      else if (scene === 2 && film) paintTower(film, t);
+      else ctx.clearRect(0, 0, size.w, size.h);
+    };
+
+    const paintFilm = (reel: NonNullable<typeof film>, t: number) => {
+      const { ctx, w, h } = size!;
+      ctx.clearRect(0, 0, w, h);
+      eachBurger(reel, t, (_i, x, y, angle) => drawBurger(ctx, sprite!, x, y, reel.px, angle), w, h);
+    };
+
+    const paintTower = (reel: NonNullable<typeof film>, t: number) => {
+      const { ctx, w, h } = size!;
+      const lift = clamp(t / 0.3);
+      const zoom = clamp((t - 0.34) / 0.6);
+      const cam = cameraAt(zoom, stackCm, burgerCm, w, h);
+      const up = Math.floor(lift * shown + 0.001);
+      ctx.globalAlpha = 1;
+      const { topY } = drawTower(ctx, w, h, { stackCm: up * per * burgerCm, burgerCm: burgerCm * per, night: true }, cam, sprite!, font, zoom > 0 ? 1 : 0);
+      if (lift >= 1) return;
+      // 아직 쌓이지 않은 버거는 더미에서 탑 꼭대기로 날아간다.
+      const slot = burgerCm * per * cam.scale;
+      eachBurger(
+        reel,
+        1,
+        (i, x, y, angle) => {
+          if (i < up) return;
+          const k = ease(clamp((lift * shown - i + 14) / 14));
+          const ty = Math.max(topY - slot * (i - up + 0.5), -slot);
+          const bend = Math.sin(k * Math.PI) * h * 0.12;
+          drawBurger(ctx, sprite!, x + (cam.x - x) * k, y + (ty - y) * k - bend, reel.px + (slot / sprite!.ratio - reel.px) * k, angle * (1 - k));
+        },
+        w,
+        h,
+      );
+    };
+
+    render.current(progress.current);
+  }, [size, sprite, film, whole, shown, per, stackCm, burgerCm, result, work.text]);
 
   const ref = useScrollProgress<HTMLElement>('pinned', (p) => {
-    const scaled = Math.min(count - 0.0001, p * count);
-    const index = Math.floor(scaled);
-    // 장면 안의 진행은 상태로 올리지 않는다. 점마다 리렌더할 이유가 없다.
-    stageRef.current?.style.setProperty('--sp', (scaled - index).toFixed(3));
-    setStep((prev) => (prev === index ? prev : index));
+    progress.current = p;
+    render.current(p);
+    const [scene] = locate(p);
+    setStep((prev) => (prev === scene ? prev : scene));
   });
+
+  const steps = [
+    { heading: '가격표 하나에서 시작합니다.', body: `${item.name}, ${formatWon(item.priceKRW)}.` },
+    {
+      heading: '빅맥으로 바꾸면',
+      body:
+        result.remainderKRW > 0
+          ? `한 개 ${formatWon(bigMacPriceKRW)}. 다 사고 나면 ${formatWon(result.remainderKRW)}이 남습니다.`
+          : `한 개 ${formatWon(bigMacPriceKRW)}. 남는 돈 없이 딱 떨어집니다.`,
+      note: per > 1 ? `그림의 버거 하나가 빅맥 ${formatKoreanNumber(per)}개입니다.` : null,
+    },
+    { heading: '한 줄로 쌓으면', body: `${height.analogy}. 옆에 선 것들도 실제 크기 비율입니다.` },
+    {
+      heading: '그 돈을 벌려면',
+      body: `최저시급 ${formatWon(Math.round(wageKRW))}으로 ${work.text}. ${work.note ? `${work.note}입니다.` : ''}`,
+    },
+  ];
 
   return (
     <section
@@ -57,137 +184,112 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW }: Props) {
       id="story"
       className={styles.story}
       data-nav-theme="dark"
-      style={{ '--steps': count } as CSSProperties}
+      style={{ '--steps': TOTAL } as CSSProperties}
       aria-label="계산이 어떻게 이루어지는지"
     >
       <div className={styles.sticky}>
-        <div className={styles.text}>
-          {steps.map((s, index) => (
-            <div
-              key={s.heading}
-              className={styles.step}
-              data-active={index === step}
-              aria-hidden={index !== step}
-            >
-              <h2 className={styles.heading}>{s.heading}</h2>
-              <p className={styles.body}>{s.body}</p>
+        <div className={styles.stage} data-scene={step} aria-hidden="true">
+          <canvas ref={canvasRef} className={styles.canvas} />
+
+          <div ref={tagRef} className={styles.hang}>
+            <span className={styles.string} />
+            <div className={styles.tag}>
+              <ItemIcon item={item} size={72} className={styles.icon} />
+              <span className={styles.tagName}>{item.name}</span>
+              <span className={styles.tagPrice}>{item.priceKRW.toLocaleString('ko-KR')}원</span>
             </div>
-          ))}
-          <ol className={styles.progress} aria-hidden="true">
-            {steps.map((s, index) => (
-              <li key={s.heading} data-on={index <= step} />
-            ))}
-          </ol>
+          </div>
+
+          <div ref={cardRef} className={styles.card}>
+            <p className={styles.cardTitle}>
+              출근 카드 <span>{days.per > 1 ? `한 칸에 ${days.per}일` : days.hourly ? '한 칸에 1시간' : '한 칸에 8시간'}</span>
+            </p>
+            <ol className={styles.days} style={{ '--cols': days.cells > 20 ? 8 : 5 } as CSSProperties}>
+              {Array.from({ length: days.cells }, (_, i) => (
+                <li
+                  key={i}
+                  style={{ '--k': i / days.cells, '--turn': `${((i * 47) % 24) - 12}deg` } as CSSProperties}
+                >
+                  <span className={styles.dayNo}>{days.hourly ? `${i + 1}h` : i * days.per + 1}</span>
+                  <span className={styles.stamp}>
+                    {i === days.cells - 1 && days.rest ? days.rest : '출근'}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
 
-        <div ref={stageRef} className={styles.stage}>
-          {steps.map((s, index) =>
-            index === step ? (
-              <div key={index} className={styles.scene}>
-                <p className={styles.value}>
-                  <RollingNumber text={s.value} />
-                </p>
-                <div className={styles.visual}>{s.visual}</div>
-              </div>
-            ) : null,
-          )}
+        <div className={styles.text}>
+          {steps.map((s, index) => (
+            <div key={s.heading} className={styles.step} data-active={index === step} aria-hidden={index !== step}>
+              <h2 className={styles.heading}>{s.heading}</h2>
+              <p className={styles.body}>{s.body}</p>
+              {s.note ? <p className={styles.note}>{s.note}</p> : null}
+            </div>
+          ))}
+          <p ref={valueRef} className={styles.value} aria-hidden="true" />
         </div>
       </div>
     </section>
   );
 }
 
-function buildSteps({ item, result, bigMacPriceKRW, wageKRW }: Props): Step[] {
-  const height = formatHeight(result.stackHeightCm);
-  const work = formatWorkTime(result.workHours);
+/** 이 시각까지 바닥에 내려온 버거의 비율. */
+function landed(film: PileFilm | undefined, t: number, shown: number): number {
+  if (!film || shown === 0) return clamp(t / 0.9);
+  const now = filmTime(film, t);
+  let n = 0;
+  while (n < shown && film.startAt[n]! + 0.45 <= now) n++;
+  return n / shown;
+}
 
-  const whole = Math.max(0, Math.floor(result.count));
-  const perDot = Math.max(1, Math.ceil(whole / MAX_DOTS));
-  const dots = Math.ceil(whole / perDot);
+/** 장면의 9할에서 다 쏟아지고, 나머지는 쌓인 모습을 보여 준다. */
+const filmTime = (film: PileFilm, t: number) => clamp(t / 0.9) * (film.frames - 1) * film.gap;
 
-  const byDay = result.workHours >= HOURS_PER_DAY;
-  const unitHours = byDay ? HOURS_PER_DAY : 1;
-  const blocks = Math.min(MAX_BLOCKS, Math.max(1, Math.ceil(result.workHours / unitHours)));
-  const perBlock = byDay && result.workHours / HOURS_PER_DAY > MAX_BLOCKS
-    ? Math.ceil(result.workHours / HOURS_PER_DAY / MAX_BLOCKS)
-    : 1;
+function eachBurger(
+  { film, px }: { film: PileFilm; px: number },
+  t: number,
+  draw: (i: number, x: number, y: number, angle: number) => void,
+  _w: number,
+  h: number,
+) {
+  const now = filmTime(film, t);
+  const f = now / film.gap;
+  const a = Math.min(film.frames - 1, Math.floor(f));
+  const b = Math.min(film.frames - 1, a + 1);
+  const k = f - a;
+  const stride = film.count * 3;
+  for (let i = 0; i < film.count; i++) {
+    if (film.startAt[i]! > now) continue;
+    const pa = a * stride + i * 3;
+    const pb = b * stride + i * 3;
+    const at = (o: number) => film.data[pa + o]! + (film.data[pb + o]! - film.data[pa + o]!) * k;
+    // 기울기는 ±180도를 넘나들 수 있어 사이 값을 내지 않는다.
+    draw(i, at(0) * px, h - 4 - at(1) * px, film.data[pa + 2]!);
+  }
+}
 
-  return [
-    {
-      heading: '가격표 하나에서 시작합니다.',
-      body: `${item.name}, ${formatWon(item.priceKRW)}.`,
-      value: formatWon(item.priceKRW),
-      visual: (
-        <div className={styles.tag}>
-          <Glyph item={item} size={160} className={styles.glyph} />
-          <span className={styles.tagName}>{item.name}</span>
-        </div>
-      ),
-    },
-    {
-      heading: '빅맥 한 개 값으로 나눕니다.',
-      body:
-        result.remainderKRW > 0
-          ? `한 개 ${formatWon(bigMacPriceKRW)}. 다 사고 나면 ${formatWon(result.remainderKRW)}이 남습니다.`
-          : `한 개 ${formatWon(bigMacPriceKRW)}. 남는 돈 없이 딱 떨어집니다.`,
-      value: `${formatKoreanNumber(whole)}개`,
-      visual: (
-        <div className={styles.dotsWrap}>
-          <div
-            className={styles.dots}
-            style={{ '--cols': Math.ceil(Math.sqrt(dots * 1.6)) } as CSSProperties}
-          >
-            {Array.from({ length: dots }, (_, i) => (
-              <span
-                key={i}
-                className={styles.dot}
-                style={{ '--k': i / dots } as CSSProperties}
-              />
-            ))}
-          </div>
-          {perDot > 1 ? (
-            <p className={styles.legend}>점 하나가 빅맥 {formatKoreanNumber(perDot)}개입니다.</p>
-          ) : null}
-        </div>
-      ),
-    },
-    {
-      heading: '그만큼 쌓아 올리면',
-      body: `${height.analogy}입니다.`,
-      value: height.value,
-      visual: (
-        <HeightCompare
-          className={styles.compare}
-          stackCm={result.stackHeightCm}
-          comparison={height.comparison}
-          burgerCount={result.count}
-        />
-      ),
-    },
-    {
-      heading: '그 돈을 벌려면',
-      body: `최저시급 ${formatWon(Math.round(wageKRW))}을 받으며 일해야 하는 시간입니다.${work.note ? ` ${work.note}.` : ''}`,
-      value: work.text,
-      visual: (
-        <div className={styles.dotsWrap}>
-          <div className={styles.blocks}>
-            {Array.from({ length: blocks }, (_, i) => (
-              <span
-                key={i}
-                className={styles.block}
-                style={{ '--k': i / blocks } as CSSProperties}
-              />
-            ))}
-          </div>
-          <p className={styles.legend}>
-            {byDay
-              ? perBlock > 1
-                ? `칸 하나가 하루 8시간씩 ${perBlock}일입니다.`
-                : '칸 하나가 하루 8시간입니다.'
-              : '칸 하나가 한 시간입니다.'}
-          </p>
-        </div>
-      ),
-    },
-  ];
+/** 가격표. 들어오면서 흔들리다 멎고, 끝에서 뚝 떨어진다. 뒤이어 버거가 떨어진다. */
+function swing(el: HTMLElement | null, t: number) {
+  if (!el) return;
+  const angle = Math.cos(t * 13) * (window.innerWidth < 600 ? 8 : 15) * (1 - t) ** 1.6;
+  const away = clamp((t - 0.7) / 0.3);
+  el.style.transform = `translateY(${(away * away * 115).toFixed(1)}vh) rotate(${(angle + away * away * 28).toFixed(2)}deg)`;
+  el.style.visibility = away >= 1 ? 'hidden' : 'visible';
+}
+
+function buildDays(hours: number): { cells: number; per: number; hourly: boolean; rest: string } {
+  if (hours < HOURS_PER_DAY) {
+    return { cells: Math.max(1, Math.ceil(hours)), per: 1, hourly: true, rest: '' };
+  }
+  const days = hours / HOURS_PER_DAY;
+  const per = Math.max(1, Math.ceil(days / MAX_DAYS));
+  const left = Math.round((days - Math.floor(days)) * HOURS_PER_DAY);
+  return {
+    cells: Math.ceil(days / per - 0.001),
+    per,
+    hourly: false,
+    rest: per === 1 && left > 0 ? `${left}시간` : '',
+  };
 }

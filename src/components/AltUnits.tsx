@@ -1,6 +1,6 @@
 import { formatKoreanNumber } from '../domain/format';
 import type { AltUnitCount } from '../domain/units';
-import { Glyph } from './pixel/Glyph';
+import { ItemIcon } from './item/ItemIcon';
 import styles from './AltUnits.module.css';
 
 interface Props {
@@ -31,7 +31,7 @@ export function AltUnits({ units, onPick }: Props) {
               title={`${item.name} 기준으로 보기`}
             >
               <span className={styles.name}>
-                <Glyph item={item} size={16} className={styles.glyph} />
+                <ItemIcon item={item} size={20} className={styles.glyph} />
                 {item.name}
               </span>
               <span className={styles.dots} aria-hidden="true" />

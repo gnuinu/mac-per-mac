@@ -99,104 +99,51 @@
 }
 
 /* ── 예시 시연 ─────────────────────────────────────────────
-   결과 패널을 그대로 축소한 모양이다. 새 시각 언어를 늘리지 않으려는 것이고,
-   그래야 진짜 결과가 떴을 때 "아까 그거"로 읽힌다. */
+   진짜 결과와 같은 짜임이다. 그래야 결과가 떴을 때 "아까 그거"로 읽힌다. */
 
-.caption {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ink-2);
-}
-
-.demo {
+.example {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--r-md);
-  background: var(--surface-hi);
-  box-shadow: var(--shadow-sm);
-  transition:
-    transform 200ms var(--ease-spring),
-    box-shadow 180ms var(--ease-out);
+  gap: var(--space-4);
 }
 
-.demo:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 0 0 1px var(--accent-line),
-    0 8px 20px -8px rgb(0 0 0 / 0.2);
+.exampleHead {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -4rem;
+  pointer-events: none;
 }
 
-.demo:active {
-  transform: translateY(0);
-}
-
-.from {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--ink-2);
-}
-
-.fromName {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.fromPrice {
+.exampleFrom {
   color: var(--muted);
 }
 
-.arrow {
-  width: 0.75rem;
-  color: var(--rule);
+.exampleFrom strong {
+  font-weight: 600;
+  color: var(--ink);
 }
 
-.to {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-2);
+.exampleCount {
+  font-size: clamp(2.4rem, 11vw, 4rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.05em;
 }
 
-.toLabel {
-  font-size: var(--text-sm);
-  color: var(--muted);
+.try {
+  align-self: center;
+  padding: 0.8rem 1.4rem;
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
 }
 
-/* 진짜 결과의 --display보다 한참 작게. 예시가 본문보다 크면 안 된다. */
-.toCount {
-  font-variant-numeric: tabular-nums;
-  font-size: clamp(1.6rem, 6vw, 2.1rem);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 1;
-  color: var(--accent);
+.try:hover {
+  background: var(--accent-hi);
 }
 
-.toUnit {
-  font-size: var(--text-sm);
-  color: var(--accent);
-}
-
-.metrics {
-  font-size: var(--text-xs);
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* 세로가 빠듯하면 지표 줄부터 접는다. 요점은 "얼마 → 몇 개"다. */
-@media (max-height: 40rem) {
-  .metrics {
-    display: none;
-  }
-}
-
-/* 픽토그램은 기본 무채색. 강조는 선택된 항목에만. */
-.glyph {
-  color: var(--ink-2);
-  flex-shrink: 0;
+.example .hint {
+  max-width: none;
+  text-align: center;
 }

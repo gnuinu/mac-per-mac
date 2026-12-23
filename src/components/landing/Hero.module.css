@@ -96,8 +96,49 @@
   animation: focus 1100ms var(--ease-out) 440ms both;
 }
 
+.ask {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 6px 6px 1.4rem;
+  background: var(--surface);
+  border-radius: var(--r-pill);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 14px 34px -18px rgb(0 0 0 / 0.35);
+}
+
+.ask:focus-within {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 14px 34px -18px rgb(0 0 0 / 0.35);
+}
+
+.askInput {
+  width: 9.2ch;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: none;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.askInput::placeholder {
+  color: #b9b9bf;
+}
+
+.askUnit {
+  margin-right: var(--space-2);
+  color: var(--muted);
+}
+
 .primary {
-  padding: 0.7rem 1.4rem;
+  white-space: nowrap;
+  padding: 0.8rem 1.3rem;
   font-size: var(--text-base);
   font-weight: 600;
   color: #fff;
@@ -156,12 +197,13 @@
  */
 .art {
   --zoom-progress: var(--e);
+  --near: 0.08;
   /* 고정 구간이 끝나도 페이드 경계는 화면 위쪽에 머문다. */
   --fade-edge: calc(var(--exit-distance) * 100vh);
   mask-image: linear-gradient(to bottom, transparent var(--fade-edge), black calc(var(--fade-edge) + min(16vh, 8rem)));
   position: absolute;
   inset: calc(var(--nav-h) + 9.5rem) 0 0;
-  transform: translateY(calc((1 - var(--e)) * 27%)) scale(calc(1.22 - var(--zoom-progress) * 0.22));
+  transform: translateY(calc((1 - var(--e)) * 27%)) scale(calc(1 + (1 - var(--zoom-progress)) * var(--near)));
   transform-origin: 50% 100%;
 }
 
@@ -218,6 +260,63 @@
 
   .art {
     --zoom-progress: min(1, calc(var(--e) * 4));
+    --near: 0.22;
+  }
+
+  .scrollHint {
+    display: none;
+  }
+}
+
+@media (max-width: 22rem) {
+  .ask {
+    padding-left: 0.75rem;
+  }
+
+  .askInput {
+    width: 7.6ch;
+    font-size: 1.3rem;
+  }
+}
+
+/* 휴대폰을 눕히면 세로가 모자란다. 글은 왼쪽, 버거는 오른쪽에 둔다. */
+@media (max-height: 30rem) and (min-width: 34rem) {
+  .sticky {
+    justify-content: flex-start;
+    padding-inline: var(--space-6);
+  }
+
+  .copy {
+    width: 54%;
+    text-align: left;
+  }
+
+  .title {
+    font-size: clamp(2.2rem, 6.4vw, 3.6rem);
+  }
+
+  .basisTitle {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    text-wrap: balance;
+  }
+
+  .lede {
+    margin: var(--space-3) 0 0;
+  }
+
+  .actions {
+    flex-direction: row;
+    justify-content: flex-start;
+    margin-top: var(--space-4);
+  }
+
+  .link {
+    display: none;
+  }
+
+  .art {
+    inset: var(--nav-h) 0 0 54%;
+    transform: none;
   }
 
   .scrollHint {

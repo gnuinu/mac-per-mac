@@ -78,30 +78,51 @@
   color: var(--ink);
 }
 
-/* 숫자에 딸린 한 줄 평. 재료색 룰로 숫자 쪽에 붙인다. */
+/* 숫자에 딸린 한 줄 평. */
 .scale {
-  display: inline-flex;
-  align-self: flex-start;
-  margin-top: var(--space-3);
-  padding-left: var(--space-3);
-  border-left: 3px solid var(--bun);
+  margin-top: var(--space-2);
   font-size: var(--text-base);
-  color: var(--ink-2);
+  color: var(--muted);
 }
 
-.rule {
-  border: none;
-  border-top: 1px solid var(--hairline);
+/* 쏟아지는 버거가 숫자 뒤를 지나가게 그림을 숫자 쪽으로 끌어올린다. */
+.lead {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -5.5rem;
+  pointer-events: none;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-5) var(--space-6);
   margin: 0;
 }
 
-.metrics {
-  display: flex;
-  flex-direction: column;
+.facts dt {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: clamp(1.6rem, 6vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.facts .sub {
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-2);
 }
 
 .remainder {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   color: var(--ink-2);
 }
 

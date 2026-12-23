@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { formatWon } from '../../domain/format';
 import type { CatalogItem } from '../../domain/types';
-import { Glyph } from '../pixel/Glyph';
+import { ItemIcon } from '../item/ItemIcon';
 import styles from './Marquee.module.css';
 
 interface Props {
@@ -47,7 +47,7 @@ export function Marquee({ items, onPick }: Props) {
                     tabIndex={clone ? -1 : 0}
                     onClick={() => onPick(item)}
                   >
-                    <Glyph item={item} size={24} className={styles.glyph} />
+                    <ItemIcon item={item} size={28} className={styles.glyph} />
                     <span className={styles.name}>{item.name}</span>
                     <span className={`${styles.price} tnum`}>{formatWon(item.priceKRW)}</span>
                   </button>

@@ -1,14 +1,8 @@
-import {
-  formatCalories,
-  formatHeight,
-  formatKoreanNumber,
-  formatWon,
-  formatWorkTime,
-} from '../domain/format';
+import { formatKoreanNumber, formatWon } from '../domain/format';
 import type { BigMacResult, CatalogItem } from '../domain/types';
 import { STAGE_LABELS, type LookupStage } from '../services/priceLookup';
 import { BurgerIcon } from './icons/BurgerIcon';
-import { Glyph } from './pixel/Glyph';
+import { PileStage } from '../pile/PileStage';
 import styles from './EmptyState.module.css';
 
 /** 아직 아무것도 안 골랐을 때 대신 보여줄 계산 예시. */
@@ -82,54 +76,21 @@ export function EmptyState({ stage, failure, example, onPickExample }: Props) {
    * 고른 나라·시절도 그대로 반영된다. 설명이 본문과 어긋날 일이 없다.
    */
   const { item, result } = example;
-  const height = formatHeight(result.stackHeightCm);
-  const work = formatWorkTime(result.workHours);
 
   return (
-    <div className={styles.wrap}>
-      <p className={styles.caption}>이런 걸 해 드립니다</p>
-
-      <button
-        type="button"
-        className={styles.demo}
-        onClick={() => onPickExample(item)}
-      >
-        <span className={styles.from}>
-          <span className={styles.fromName}>
-            <Glyph item={item} size={24} className={styles.glyph} />
-            {item.name}
-          </span>
-          <span className={`${styles.fromPrice} tnum`}>
-            {formatWon(item.priceKRW)}
-          </span>
-        </span>
-
-        <svg className={styles.arrow} viewBox="0 0 12 16" aria-hidden="true">
-          <path
-            d="M6 1v12M2 9.5l4 4 4-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-
-        <span className={styles.to}>
-          <span className={styles.toLabel}>빅맥</span>
-          <span className={`${styles.toCount} tnum`}>
-            {formatKoreanNumber(result.wholeCount)}
-          </span>
-          <span className={styles.toUnit}>개</span>
-        </span>
-
-        <span className={styles.metrics}>
-          {formatCalories(result.calories)} · {height.value} · {work.text}
-        </span>
+    <div className={styles.example}>
+      <div className={styles.exampleHead}>
+        <p className={styles.exampleFrom}>
+          <strong>{item.name}</strong> {formatWon(item.priceKRW)}이면
+        </p>
+        <p className={`${styles.exampleCount} tnum`}>빅맥 {formatKoreanNumber(result.wholeCount)}개</p>
+      </div>
+      <PileStage count={result.count} />
+      <button type="button" className={styles.try} onClick={() => onPickExample(item)}>
+        얼마나 높은지도 보기
       </button>
-
       <p className={styles.hint}>
-        금액을 넣거나 항목을 눌러보세요. 카탈로그에 없는 것도 이름으로 찾아봅니다.
+        금액을 넣거나 물건을 고르면 여기에 쌓입니다.
       </p>
     </div>
   );

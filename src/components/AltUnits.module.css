@@ -25,17 +25,17 @@
 @media (min-width: 54rem) {
   .list {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--space-6);
   }
 }
 
-/* 지표 행과 같은 짜임 — 라벨 … 점선 … 우측 정렬 값. */
 .row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2);
-  width: 100%;
+  width: calc(100% + var(--space-2) * 2);
+  min-height: 44px;
   padding: var(--space-1) var(--space-2);
   margin-inline: calc(-1 * var(--space-2));
   border-radius: var(--r-sm);
@@ -50,10 +50,11 @@
 .name {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
+  gap: var(--space-3);
+  font-size: var(--text-base);
   color: var(--ink-2);
-  flex-shrink: 0;
+  flex-shrink: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -66,21 +67,17 @@
 .dots {
   flex: 1;
   min-width: var(--space-4);
-  align-self: center;
-  /* 픽셀 한 칸(4px)짜리 점선. 영수증 점선과 그림의 격자가 같은 단위가 된다. */
-  height: 1px;
-  background-image: var(--leader);
 }
 
 .count {
-  font-size: var(--text-sm);
-  font-weight: 600;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.03em;
   color: var(--ink);
   flex-shrink: 0;
 }
 
-/* 픽토그램은 기본 무채색. 강조는 선택된 항목에만. */
 .glyph {
-  color: var(--ink-2);
+  color: var(--bun-deep);
   flex-shrink: 0;
 }

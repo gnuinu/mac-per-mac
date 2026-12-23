@@ -82,32 +82,38 @@
   color: var(--muted);
 }
 
+/* 막대 대신 버거를 늘어놓는다. 줄이 길수록 많이 산다. */
 .bar {
-  height: 10px;
-  border-radius: 5px;
-  background: var(--paper);
+  container-type: inline-size;
+  height: 26px;
   overflow: hidden;
 }
 
-/* 화면에 들어오는 순간 위에서부터 차례로 자란다. 한 번만. */
+/* 화면에 들어오는 순간 위에서부터 차례로 늘어난다. 한 번만. */
 .fill {
   display: block;
   height: 100%;
-  width: 100%;
-  border-radius: inherit;
-  background: var(--bun);
-  transform-origin: left;
-  transform: scaleX(0);
-  transition: transform 1100ms var(--ease-out);
+  /* 가장 긴 줄이 칸에 다 들어가는 크기. */
+  --one: min(30px, calc(100cqw / var(--most)));
+  width: calc(var(--units) * var(--one));
+  background: var(--burger) 0 50% / var(--one) auto repeat-x;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1100ms var(--ease-out);
   transition-delay: calc(var(--n) * 45ms);
 }
 
 .wrap[data-seen='true'] .fill {
-  transform: scaleX(var(--w));
+  clip-path: inset(0);
 }
 
-.row[aria-pressed='true'] .fill {
-  background: var(--accent);
+.row[aria-pressed='true'] {
+  background: var(--accent-soft);
+}
+
+.legend {
+  margin-top: var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--muted);
 }
 
 .row[aria-pressed='true'] .name {
@@ -128,7 +134,11 @@
   }
 
   .row {
-    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    grid-template-columns: 5.2rem minmax(0, 1fr) auto;
     gap: var(--space-2);
+  }
+
+  .count {
+    min-width: 3.4rem;
   }
 }
