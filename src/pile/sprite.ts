@@ -1,4 +1,5 @@
 import assembled from '../assets/burger/assembled.webp';
+import { loadPicture, type Picture } from './picture';
 
 interface Box {
   x: number;
@@ -19,22 +20,17 @@ export interface BurgerSprite {
 let loading: Promise<BurgerSprite> | null = null;
 
 export function loadBurger(): Promise<BurgerSprite> {
-  loading ??= new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(cut(img));
-    img.onerror = () => {
-      loading = null;
-      reject(new Error('버거 사진을 불러오지 못했습니다'));
-    };
-    img.src = assembled;
+  loading ??= loadPicture(assembled).then(cut, (error: unknown) => {
+    loading = null;
+    throw error;
   });
   return loading;
 }
 
-function cut(img: HTMLImageElement): BurgerSprite {
+function cut(img: Picture): BurgerSprite {
   const box = findBox(img);
   const ratio = box.h / box.w;
-  let source: CanvasImageSource = img;
+  let source = img.source;
   let from = box;
   const levels = LEVELS.map((w) => {
     const canvas = document.createElement('canvas');
@@ -59,14 +55,14 @@ function cut(img: HTMLImageElement): BurgerSprite {
 }
 
 /** 투명한 여백을 뺀 테두리. */
-function findBox(img: HTMLImageElement): Box {
+function findBox(img: Picture): Box {
   const w = 120;
-  const h = Math.round((w * img.naturalHeight) / img.naturalWidth);
+  const h = Math.round((w * img.height) / img.width);
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-  ctx.drawImage(img, 0, 0, w, h);
+  ctx.drawImage(img.source, 0, 0, w, h);
   const { data } = ctx.getImageData(0, 0, w, h);
   let [x0, y0, x1, y1] = [w, h, 0, 0];
   for (let y = 0; y < h; y++) {
@@ -78,6 +74,14 @@ function findBox(img: HTMLImageElement): Box {
       y1 = Math.max(y1, y + 1);
     }
   }
-  const k = img.naturalWidth / w;
-  return { x: x0 * k, y: y0 * k, w: (x1 - x0) * k, h: (y1 - y0) * k };
+  const kx = img.width / w;
+  const ky = img.height / h;
+  // 사진 밖으로 조금이라도 넘치면 사파리는 비트맵을 아예 그리지 않는다.
+  const [x, y] = [Math.floor(x0 * kx), Math.floor(y0 * ky)];
+  return {
+    x,
+    y,
+    w: Math.min(img.width - x, Math.ceil((x1 - x0) * kx)),
+    h: Math.min(img.height - y, Math.ceil((y1 - y0) * ky)),
+  };
 }

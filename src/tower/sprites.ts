@@ -1,3 +1,4 @@
+import { loadPicture, type Picture } from '../pile/picture';
 import type { LandmarkArt } from './landmarks';
 
 /** 가장 작게 줄여 둘 세로 px. 이보다 작으면 거의 보이지 않는다. */
@@ -22,30 +23,22 @@ export function loadLandmark(art: LandmarkArt, night: boolean): Promise<void> {
   const key = keyOf(art, night);
   let job = loading.get(key);
   if (!job) {
-    job = new Promise((resolve) => {
-      const dim = night && art.night === 'dim';
-      const img = new Image();
-      img.onload = () => {
-        ready.set(key, cut(img, dim));
-        resolve();
-      };
-      img.onerror = () => {
-        loading.delete(key);
-        resolve();
-      };
-      img.src = night && art.night && !dim ? art.night : art.image;
-    });
+    const dim = night && art.night === 'dim';
+    job = loadPicture(night && art.night && !dim ? art.night : art.image).then(
+      (picture) => void ready.set(key, cut(picture, dim)),
+      () => void loading.delete(key),
+    );
     loading.set(key, job);
   }
   return job;
 }
 
 /** 절반씩 줄인 그림을 미리 만들어 둔다. 물러나는 동안 매번 큰 그림을 줄이지 않아도 된다. */
-function cut(img: HTMLImageElement, dim: boolean): ArtSprite {
-  const ratio = img.naturalWidth / img.naturalHeight;
+function cut(img: Picture, dim: boolean): ArtSprite {
+  const ratio = img.width / img.height;
   const levels: HTMLCanvasElement[] = [];
-  let source: CanvasImageSource = img;
-  for (let h = img.naturalHeight; h >= SMALLEST; h = Math.round(h / 2)) {
+  let source = img.source;
+  for (let h = img.height; h >= SMALLEST; h = Math.round(h / 2)) {
     const canvas = document.createElement('canvas');
     canvas.height = h;
     canvas.width = Math.max(1, Math.round(h * ratio));

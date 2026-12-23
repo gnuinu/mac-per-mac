@@ -203,7 +203,7 @@ export function drawTower(
     if (space < 0.45) {
       const g = ctx.createLinearGradient(0, ground, 0, h);
       g.addColorStop(0, scene.night ? '#2b2e39' : '#c4d6a8');
-      g.addColorStop(1, scene.night ? '#0d0e13' : '#a3bd84');
+      g.addColorStop(1, scene.night ? '#000000' : '#a3bd84');
       ctx.fillStyle = g;
     }
     ctx.fillRect(0, ground, w, h - ground);
@@ -238,7 +238,7 @@ export function drawTower(
     ctx.drawImage(picture.pick(px * dpr), cx - wide / 2, ground - px, wide, px);
     ctx.globalAlpha = 1;
     const labelY = ground - px - 10;
-    const shown = x + art.x * scale > w - 12 ? 0 : clamp((px - 44) / 20) * clamp((labelY - 16) / 26);
+    const shown = x + art.x * scale > w - 12 ? 0 : clamp((px - 58) / 8) * clamp((labelY - 16) / 26);
     if (shown > 0) tag(ctx, `${art.name} ${art.tall}`, x + art.x * scale, labelY, light, shown * labels, w, x + burgerWide / 2);
   }
 

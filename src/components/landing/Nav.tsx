@@ -26,11 +26,14 @@ function useDarkBehind(): boolean {
     const check = () => {
       frame = 0;
       const probe = 26; // 막대 높이의 절반쯤
-      const hit = [...document.querySelectorAll('[data-nav-theme="dark"]')].some((el) => {
-        const rect = el.getBoundingClientRect();
-        return rect.top <= probe && rect.bottom >= probe;
-      });
-      setDark(hit);
+      const covers = (y: number) =>
+        [...document.querySelectorAll('[data-nav-theme="dark"]')].some((el) => {
+          const rect = el.getBoundingClientRect();
+          return rect.top <= y && rect.bottom >= y;
+        });
+      setDark(covers(probe));
+      // 아이폰 사파리는 아래 주소 막대 뒤를 문서 바탕색으로 칠한다. 검은 구간에서 흰 띠가 뜨지 않게.
+      document.documentElement.classList.toggle('night', covers(window.innerHeight));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(check);
@@ -40,6 +43,7 @@ function useDarkBehind(): boolean {
     window.addEventListener('resize', schedule);
     return () => {
       cancelAnimationFrame(frame);
+      document.documentElement.classList.remove('night');
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };

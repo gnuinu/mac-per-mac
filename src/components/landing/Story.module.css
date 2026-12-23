@@ -17,7 +17,12 @@
 .sticky {
   position: sticky;
   top: 0;
-  height: 100svh;
+  /*
+   * 아이폰은 주소 막대가 접히면 화면이 길어진다. 자리는 짧은 화면에 맞춰 두어 막대가
+   * 움직여도 그림이 흔들리지 않게 하고, 넘치는 것은 긴 화면의 끝에서 자른다.
+   */
+  --below: calc(100lvh - 100svh);
+  height: 100lvh;
   overflow: hidden;
 }
 
@@ -25,7 +30,7 @@
   position: absolute;
   top: 0;
   left: max(var(--space-6), calc(50vw - 36rem));
-  bottom: 0;
+  bottom: var(--below);
   width: min(34vw, 27rem);
   display: grid;
   align-content: center;
@@ -86,7 +91,7 @@
 /* 액자를 두르지 않는다. 가장자리를 검은 바탕에 녹인다. */
 .stage {
   position: absolute;
-  inset: 0 0 0 38vw;
+  inset: 0 0 var(--below) 38vw;
 }
 
 .canvas {
@@ -318,8 +323,7 @@
   }
 
   .stage {
-    inset: 0;
-    top: max(33svh, 15.5rem);
+    inset: max(33svh, 15.5rem) 0 var(--below);
   }
 
   .veil {
@@ -374,7 +378,7 @@
   }
 
   .stage {
-    inset: var(--nav-h) 0 0 42vw;
+    inset: var(--nav-h) 0 var(--below) 42vw;
   }
 
   .string {

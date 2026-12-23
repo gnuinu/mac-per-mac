@@ -23,6 +23,11 @@ body {
   overflow-x: clip;
 }
 
+html.night,
+html.night body {
+  background: var(--night);
+}
+
 input,
 button,
 textarea,
