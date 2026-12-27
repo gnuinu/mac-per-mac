@@ -10,6 +10,7 @@ import {
 } from "../domain/market";
 import type { Market } from "../domain/types";
 import styles from "./MarketPicker.module.css";
+import { t } from '../i18n';
 
 interface Props {
   markets: readonly Market[];
@@ -50,8 +51,8 @@ export function MarketPicker({
     });
     const { places, eras } = groupMarkets(markets);
     return [
-      { key: "places", label: "지금, 다른 나라에서", rows: places.map(row) },
-      { key: "eras", label: "이 돈을 그때 들고 갔다면", rows: eras.map(row) },
+      { key: "places", label: t('지금, 다른 나라에서'), rows: places.map(row) },
+      { key: "eras", label: t('이 돈을 그때 들고 갔다면'), rows: eras.map(row) },
     ].filter((g) => g.rows.length > 0);
   }, [markets, priceKRW]);
 
@@ -91,7 +92,7 @@ export function MarketPicker({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={`빅맥 가격 기준 나라. 현재 ${selected.name}. 눌러서 바꾸기`}
+        aria-label={t('빅맥 가격 기준 나라. 현재 {0}. 눌러서 바꾸기', selected.name)}
       >
         <span className={styles.flagless}>{selected.name}</span>
         <span className={`${styles.price} tnum`}>
@@ -108,8 +109,8 @@ export function MarketPicker({
       </button>
 
       {open ? (
-        <div className={styles.sheet} id={listId} aria-label="기준 고르기">
-          <p className={styles.caption}>빅맥 한 개 값으로 견주기</p>
+        <div className={styles.sheet} id={listId} aria-label={t('기준 고르기')}>
+          <p className={styles.caption}>{t('빅맥 한 개 값으로 견주기')}</p>
 
           {groups.map((group) => (
             <div key={group.key} className={styles.group}>
@@ -131,7 +132,7 @@ export function MarketPicker({
                         <span className={styles.name}>
                           {market.name}
                           {market.uncertain ? (
-                            <em className={styles.badge}>추정</em>
+                            <em className={styles.badge}>{t('추정')}</em>
                           ) : null}
                         </span>
                         <span className={`${styles.rowPrice} tnum`}>
@@ -155,16 +156,12 @@ export function MarketPicker({
 
           {gap ? (
             <p className={styles.note}>
-              빅맥 가격만 놓고 보면 원화는 {selected.name} 통화 대비 {gap}
-              입니다.
+              {t('빅맥 가격만 놓고 보면 원화는 {0} 통화 대비 {1}입니다.', selected.name, gap)}
             </p>
           ) : null}
 
           <p className={styles.note}>
-            {selected.name} 최저시급{" "}
-            {formatWon(Math.round(selected.minimumWage * selected.fxToKRW))}
-            {" 기준 · "}
-            환율은 {selected.updatedAt} 기준입니다.
+            {t('{0} 최저시급 {1} 기준 · 환율은 {2} 기준입니다.', selected.name, formatWon(Math.round(selected.minimumWage * selected.fxToKRW)), selected.updatedAt)}
           </p>
         </div>
       ) : null}

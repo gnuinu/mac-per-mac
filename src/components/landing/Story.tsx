@@ -16,6 +16,7 @@ import { PileWorld, recordPile, type PileFilm } from '../../pile/world';
 import { cameraAt, drawTower } from '../../tower/draw';
 import { ItemIcon } from '../item/ItemIcon';
 import styles from './Story.module.css';
+import { t as tr } from '../../i18n';
 
 interface Props {
   item: CatalogItem;
@@ -104,7 +105,7 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props
           scene === 0
             ? ''
             : scene === 1
-              ? `${formatKoreanNumber(Math.round(whole * landed(film?.film, t, shown)))}개`
+              ? tr('{0}개', formatKoreanNumber(Math.round(whole * landed(film?.film, t, shown))))
               : scene === 2
                 ? formatHeight(result.stackHeightCm * clamp(t / 0.3)).value
                 : t > 0.88
@@ -166,19 +167,19 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props
   });
 
   const steps = [
-    { heading: '가격표 하나에서 시작합니다.', body: `${item.name}, ${formatWon(item.priceKRW)}.` },
+    { heading: tr('가격표 하나에서 시작합니다.'), body: `${item.name}, ${formatWon(item.priceKRW)}.` },
     {
-      heading: '빅맥으로 바꾸면',
+      heading: tr('빅맥으로 바꾸면'),
       body:
         result.remainderKRW > 0
-          ? `한 개 ${formatWon(bigMacPriceKRW)}. 다 사고 나면 ${formatWon(result.remainderKRW)}이 남습니다.`
-          : `한 개 ${formatWon(bigMacPriceKRW)}. 남는 돈 없이 딱 떨어집니다.`,
-      note: per > 1 ? `그림의 버거 하나가 빅맥 ${formatKoreanNumber(per)}개입니다.` : null,
+          ? tr('한 개 {0}. 다 사고 나면 {1}이 남습니다.', formatWon(bigMacPriceKRW), formatWon(result.remainderKRW))
+          : tr('한 개 {0}. 남는 돈 없이 딱 떨어집니다.', formatWon(bigMacPriceKRW)),
+      note: per > 1 ? tr('그림의 버거 하나가 빅맥 {0}개입니다.', formatKoreanNumber(per)) : null,
     },
-    { heading: '한 줄로 쌓으면', body: `${height.analogy}. 옆에 선 것들도 실제 크기 비율입니다.` },
+    { heading: tr('한 줄로 쌓으면'), body: tr('{0}. 옆에 선 것들도 실제 크기 비율입니다.', height.analogy) },
     {
-      heading: '그 돈을 벌려면',
-      body: `최저시급 ${formatWon(Math.round(wageKRW))}으로 ${work.text}. ${work.note ? `${work.note}입니다.` : ''}`,
+      heading: tr('그 돈을 벌려면'),
+      body: tr('최저시급 {0}으로 {1}. {2}', formatWon(Math.round(wageKRW)), work.text, work.note ? tr('{0}입니다.', work.note) : '').trim(),
     },
   ];
 
@@ -189,7 +190,7 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props
       className={styles.story}
       data-nav-theme="dark"
       style={{ '--steps': TOTAL } as CSSProperties}
-      aria-label="계산이 어떻게 이루어지는지"
+      aria-label={tr('계산이 어떻게 이루어지는지')}
     >
       <div className={styles.sticky}>
         <div className={styles.stage} data-scene={step} aria-hidden="true">
@@ -201,22 +202,22 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props
             <div className={styles.tag}>
               <ItemIcon item={item} size={72} className={styles.icon} />
               <span className={styles.tagName}>{item.name}</span>
-              <span className={styles.tagPrice}>{item.priceKRW.toLocaleString('ko-KR')}원</span>
+              <span className={styles.tagPrice}>{tr('{0}원', item.priceKRW.toLocaleString('en-US'))}</span>
             </div>
           </div>
 
           <div ref={cardRef} className={styles.card}>
             <p className={styles.cardTitle}>
-              출근 카드 <span>{days.per > 1 ? `한 칸에 ${days.per}일` : days.hourly ? '한 칸에 1시간' : '하루 8시간'}</span>
+              {tr('출근 카드')}{' '}<span>{days.per > 1 ? tr('한 칸에 {0}일', days.per) : days.hourly ? tr('한 칸에 1시간') : tr('하루 8시간')}</span>
             </p>
             <p className={styles.goal}>
-              <span>살 것</span>
+              <span>{tr('살 것')}</span>
               {item.name}
             </p>
             {days.weekly ? (
               <p className={styles.week}>
-                {['월', '화', '수', '목', '금'].map((day) => (
-                  <span key={day}>{day}</span>
+                {[tr('월#요일'), tr('화#요일'), tr('수#요일'), tr('목#요일'), tr('금#요일')].map((day, i) => (
+                  <span key={i}>{day}</span>
                 ))}
               </p>
             ) : null}
@@ -228,7 +229,7 @@ export function Story({ item, result, bigMacPriceKRW, wageKRW, burgerCm }: Props
                 >
                   <span className={styles.dayNo}>{days.hourly ? `${i + 1}h` : i * days.per + 1}</span>
                   <span className={styles.stamp} data-long={i === days.cells - 1 && days.rest.length > 2}>
-                    {i === days.cells - 1 && days.rest ? days.rest : '출근'}
+                    {i === days.cells - 1 && days.rest ? days.rest : tr('출근')}
                   </span>
                 </li>
               ))}
@@ -338,6 +339,6 @@ function buildDays(hours: number): Days {
     per,
     hourly: false,
     weekly,
-    rest: per === 1 && left > 0 ? `${left}시간` : '',
+    rest: per === 1 && left > 0 ? tr('{0}시간', left) : '',
   };
 }

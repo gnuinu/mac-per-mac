@@ -4,6 +4,7 @@ import { formatWon } from '../domain/format';
 import type { CatalogItem } from '../domain/types';
 import { ItemIcon } from './item/ItemIcon';
 import styles from './CatalogSearch.module.css';
+import { t } from '../i18n';
 
 interface Props {
   catalog: readonly CatalogItem[];
@@ -81,13 +82,13 @@ export function CatalogSearch({ catalog, onPick, onLookup, busy }: Props) {
           role="combobox"
           autoComplete="off"
           enterKeyHint="search"
-          aria-label="항목 검색"
+          aria-label={t('항목 검색')}
           aria-expanded={showList}
           aria-controls={listId}
           aria-activedescendant={
             showList && options[active] ? `${listId}-${active}` : undefined
           }
-          placeholder="이름으로 찾기 (초성도 됩니다)"
+          placeholder={t('이름으로 찾기 (초성도 됩니다)')}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -105,15 +106,15 @@ export function CatalogSearch({ catalog, onPick, onLookup, busy }: Props) {
           onMouseDown={(event) => event.preventDefault()}
           onClick={lookup}
         >
-          {busy ? '찾는 중' : '찾기'}
+          {busy ? t('찾는 중') : t('찾기')}
         </button>
       </div>
 
       {showList ? (
-        <ul className={styles.list} id={listId} role="listbox" aria-label="검색 결과">
+        <ul className={styles.list} id={listId} role="listbox" aria-label={t('검색 결과')}>
           {options.length === 0 ? (
             <li className={styles.empty}>
-              카탈로그에 없어요. <strong>찾기</strong>를 누르면 검색해볼게요.
+              {t('카탈로그에 없어요.')}{' '}<strong>{t('찾기')}</strong>{t('를 누르면 검색해볼게요.')}
             </li>
           ) : (
             options.map((item, index) => (

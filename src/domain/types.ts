@@ -64,6 +64,8 @@ export interface Market {
 export interface CatalogItem {
   id: string;
   name: string;
+  /** 다른 언어의 이름들. 찾기와 공유 링크에서 쓴다. */
+  aliases?: string[];
   priceKRW: number;
   category: Category;
   emoji: string;

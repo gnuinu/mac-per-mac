@@ -1,6 +1,7 @@
 import { searchCatalog } from '../domain/catalog';
 import { FALLBACK_PRICE_DATA } from '../domain/fallback';
 import type { CatalogItem } from '../domain/types';
+import { t } from '../i18n';
 
 export type PriceSource = 'catalog' | 'shopping' | 'estimate';
 export type PriceConfidence = 'exact' | 'market' | 'estimated';
@@ -19,9 +20,9 @@ export type PriceLookupResult = {
 export type LookupStage = 'catalog' | 'shopping' | 'estimate';
 
 export const STAGE_LABELS: Record<LookupStage, string> = {
-  catalog: '카탈로그 확인 중',
-  shopping: '쇼핑몰 검색 중',
-  estimate: '추정 중',
+  catalog: t('카탈로그 확인 중'),
+  shopping: t('쇼핑몰 검색 중'),
+  estimate: t('추정 중'),
 };
 
 /**

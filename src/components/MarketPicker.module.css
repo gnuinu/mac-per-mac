@@ -205,3 +205,10 @@
   color: var(--muted);
   padding-inline: var(--space-2);
 }
+
+/* 다른 언어는 앱 이름이 길어서, 좁은 화면에서는 나라 이름만 보인다. 값은 눌러서 여는 목록에 있다 */
+@media (max-width: 40rem) {
+  :global(html:not(:lang(ko))) .trigger .price {
+    display: none;
+  }
+}

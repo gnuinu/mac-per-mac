@@ -1,5 +1,6 @@
 import { normalize, toChosung, isChosungOnly } from './hangul';
 import { bigMacPriceKRW, minimumWageKRW } from './market';
+import { lang, own } from '../i18n';
 import type { Category, CatalogItem, Market, PriceData } from './types';
 
 export const PRICES_URL = '/data/prices.json';
@@ -57,11 +58,12 @@ function parseCatalogItem(raw: unknown, index: number): CatalogItem {
 
   return {
     id: requireString(o.id, `${path}.id`),
-    name: requireString(o.name, `${path}.name`),
+    name: own(o.i18n, 0, requireString(o.name, `${path}.name`)),
+    aliases: [o.name as string, ...Object.values((o.i18n ?? {}) as Record<string, string[]>).map((v) => v[0]!)],
     priceKRW: requirePositiveNumber(o.priceKRW, `${path}.priceKRW`),
     category: category as Category,
     emoji: requireString(o.emoji, `${path}.emoji`),
-    priceNote: requireString(o.priceNote, `${path}.priceNote`),
+    priceNote: own(o.i18n, 1, requireString(o.priceNote, `${path}.priceNote`)),
     ...(o.uncertain === true ? { uncertain: true } : {}),
   };
 }
@@ -85,19 +87,19 @@ function parseMarket(raw: unknown, index: number): Market {
 
   return {
     id: requireString(o.id, `${path}.id`),
-    name: requireString(o.name, `${path}.name`),
+    name: own(o.i18n, 0, requireString(o.name, `${path}.name`)),
     currency: requireString(o.currency, `${path}.currency`),
-    symbol: requireString(o.symbol, `${path}.symbol`),
+    symbol: lang !== 'ko' && o.symbol === '원' ? '₩' : requireString(o.symbol, `${path}.symbol`),
     decimals,
     bigMacPrice: requirePositiveNumber(o.bigMacPrice, `${path}.bigMacPrice`),
     fxToKRW: requirePositiveNumber(o.fxToKRW, `${path}.fxToKRW`),
     minimumWage: requirePositiveNumber(o.minimumWage, `${path}.minimumWage`),
     updatedAt: requireString(o.updatedAt, `${path}.updatedAt`),
-    source: requireString(o.source, `${path}.source`),
-    ...(o.symbolAfter === true ? { symbolAfter: true } : {}),
+    source: own(o.i18n, 1, requireString(o.source, `${path}.source`)),
+    ...(o.symbolAfter === true && lang === 'ko' ? { symbolAfter: true } : {}),
     ...(typeof o.era === 'number' && Number.isInteger(o.era) ? { era: o.era } : {}),
     ...(o.uncertain === true ? { uncertain: true } : {}),
-    ...(typeof o.note === 'string' && o.note ? { note: o.note } : {}),
+    ...(typeof o.note === 'string' && o.note ? { note: own(o.i18n, 2, o.note) } : {}),
   };
 }
 
@@ -236,16 +238,21 @@ export function popularItems(items: readonly CatalogItem[]): CatalogItem[] {
   );
 }
 
-/** 낮을수록 먼저. 정확 > 접두 > 부분 > 초성 > 카테고리 순. */
+/** 어느 언어의 이름으로 찾아도 된다. 가장 잘 맞는 이름의 순위를 쓴다. */
 function rank(item: CatalogItem, query: string): number {
-  const name = normalize(item.name);
+  return Math.min(...[item.name, ...(item.aliases ?? [])].map((name) => rankName(item, name, query)));
+}
+
+/** 낮을수록 먼저. 정확 > 접두 > 부분 > 초성 > 카테고리 순. */
+function rankName(item: CatalogItem, label: string, query: string): number {
+  const name = normalize(label);
   const q = normalize(query);
 
   if (name === q) return 0;
   if (name.startsWith(q)) return 1;
   if (name.includes(q)) return 2;
   if (isChosungOnly(q)) {
-    const chosung = toChosung(item.name).toLowerCase();
+    const chosung = toChosung(label).toLowerCase();
     if (chosung.startsWith(q)) return 3;
     if (chosung.includes(q)) return 4;
   }

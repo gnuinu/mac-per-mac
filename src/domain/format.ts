@@ -6,6 +6,7 @@
  * 비유에 쓰는 대상. UI가 그림을 그릴 수 있도록 문자열이 아니라 구조로 돌려준다.
  * 도메인은 어떤 그림을 쓸지 모른다 — id만 주고, 스프라이트 선택은 UI 몫이다.
  */
+import { lang, t } from '../i18n';
 export type LandmarkId =
   | 'bigmac'
   | 'person'
@@ -54,10 +55,10 @@ export interface FormattedDuration {
 }
 
 const KOREAN_UNITS = [
-  { value: 1e16, suffix: '경' },
-  { value: 1e12, suffix: '조' },
-  { value: 1e8, suffix: '억' },
-  { value: 1e4, suffix: '만' },
+  { value: 1e16, suffix: t('경') },
+  { value: 1e12, suffix: t('조') },
+  { value: 1e8, suffix: t('억') },
+  { value: 1e4, suffix: t('만') },
   { value: 1, suffix: '' },
 ] as const;
 
@@ -68,8 +69,21 @@ function withCommas(n: number): string {
   return n.toLocaleString('en-US');
 }
 
+const ENGLISH_UNITS = [
+  [1e15, 'quadrillion'],
+  [1e12, 'trillion'],
+  [1e9, 'billion'],
+  [1e6, 'million'],
+] as const;
+
+/** 천만부터는 "12.7 million"처럼 줄인다. */
+function formatEnglishNumber(n: number): string {
+  const unit = Math.abs(n) < 1e7 ? undefined : ENGLISH_UNITS.find(([value]) => Math.abs(n) >= value);
+  return unit ? `${(n / unit[0]).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${unit[1]}` : withCommas(n);
+}
+
 /**
- * 한국식 단위로 표기한다. 4자리씩 경/조/억/만 그룹으로 쪼갠 뒤, 위에서부터
+ * 한국식 단위로 표기한다. 일본어와 중국어도 네 자리씩 끊는 것이 같아 단위만 바꾼다. 4자리씩 경/조/억/만 그룹으로 쪼갠 뒤, 위에서부터
  * 최대 두 그룹만 남긴다.
  *
  *   12345         → "1만 2,345"
@@ -78,6 +92,7 @@ function withCommas(n: number): string {
  */
 export function formatKoreanNumber(n: number): string {
   if (!Number.isFinite(n)) return '0';
+  if (lang === 'en') return formatEnglishNumber(Math.round(n));
 
   const sign = n < 0 ? '-' : '';
   const rounded = Math.round(Math.abs(n));
@@ -99,22 +114,22 @@ export function formatKoreanNumber(n: number): string {
     .filter((g) => g.q > 0)
     .map((g) => `${withCommas(g.q)}${g.suffix}`);
 
-  return sign + parts.join(' ');
+  return sign + parts.join(lang === 'ko' ? ' ' : '');
 }
 
 /** 예: "1만 2,345개" */
 export function formatCount(n: number): string {
-  return `${formatKoreanNumber(n)}개`;
+  return t('{0}개', formatKoreanNumber(n));
 }
 
 /** 예: "5,700원" */
 export function formatWon(n: number): string {
-  return `${formatKoreanNumber(n)}원`;
+  return t('{0}원', formatKoreanNumber(n));
 }
 
 /** 예: "123만 4,567kcal" */
 export function formatCalories(kcal: number): string {
-  return `${formatKoreanNumber(kcal)}kcal`;
+  return `${formatKoreanNumber(kcal)}${lang === 'en' ? ' ' : ''}kcal`;
 }
 
 /**
@@ -132,12 +147,12 @@ export interface Activity {
 }
 
 export const ACTIVITIES: readonly Activity[] = [
-  { id: 'stairs', name: '계단 한 층 오르기', kcal: 5, counter: '번' },
-  { id: 'walk1km', name: '한 정거장 걷기', kcal: 50, counter: '번' },
-  { id: 'namsan', name: '남산 오르기', kcal: 300, counter: '번' },
-  { id: 'marathon', name: '마라톤 완주', kcal: 2_800, counter: '번' },
-  { id: 'seoulBusan', name: '서울에서 부산까지 걷기', kcal: 20_000, counter: '번' },
-  { id: 'earth', name: '지구 한 바퀴 걷기', kcal: 2_000_000, counter: '번' },
+  { id: 'stairs', name: t('계단 한 층 오르기'), kcal: 5, counter: t('번') },
+  { id: 'walk1km', name: t('한 정거장 걷기'), kcal: 50, counter: t('번') },
+  { id: 'namsan', name: t('남산 오르기'), kcal: 300, counter: t('번') },
+  { id: 'marathon', name: t('마라톤 완주'), kcal: 2_800, counter: t('번') },
+  { id: 'seoulBusan', name: t('서울에서 부산까지 걷기'), kcal: 20_000, counter: t('번') },
+  { id: 'earth', name: t('지구 한 바퀴 걷기'), kcal: 2_000_000, counter: t('번') },
 ];
 
 export interface ActivityComparison {
@@ -161,8 +176,8 @@ export function pickActivity(kcal: number): ActivityComparison {
 /** "서울에서 부산까지 걷기 4.6번". 지표 아래 한 줄로 붙는다. */
 export function formatCaloriesAnalogy(kcal: number): string {
   const { activity, ratio } = pickActivity(kcal);
-  if (ratio <= 0) return '아직 아무것도 안 먹었어요';
-  if (ratio < 1) return `${activity.name}의 ${trim1(ratio)}배`;
+  if (ratio <= 0) return t('아직 아무것도 안 먹었어요');
+  if (ratio < 1) return t('{0}의 {1}배', activity.name, trim1(ratio));
   return `${activity.name} ${trim1(ratio)}${activity.counter}`;
 }
 
@@ -181,18 +196,18 @@ function trim1(n: number): string {
  * 일부러 뺐다.
  */
 export const LANDMARKS: readonly Landmark[] = [
-  { id: 'bigmac', name: '빅맥', cm: 8.5, counter: '개' },
-  { id: 'person', name: '성인 키', cm: PERSON_HEIGHT_CM, counter: '명' },
-  { id: 'giraffe', name: '기린', cm: 550, counter: '마리' },
-  { id: 'apartment', name: '아파트 5층', cm: 1_500, counter: '채' },
-  { id: 'building63', name: '63빌딩', cm: 24_900, counter: '개' },
-  { id: 'lotteTower', name: '롯데월드타워', cm: 55_500, counter: '개' },
-  { id: 'hallasan', name: '한라산', cm: 194_700, counter: '개' },
-  { id: 'everest', name: '에베레스트', cm: 884_800, counter: '개' },
-  { id: 'stratosphere', name: '성층권', cm: 5_000_000, counter: '배' },
-  { id: 'karman', name: '카르만 선', cm: 10_000_000, counter: '배' },
-  { id: 'iss', name: 'ISS 궤도', cm: 40_800_000, counter: '배' },
-  { id: 'moon', name: '달까지 거리', cm: 38_440_000_000, counter: '배' },
+  { id: 'bigmac', name: t('빅맥'), cm: 8.5, counter: t('개') },
+  { id: 'person', name: t('성인 키'), cm: PERSON_HEIGHT_CM, counter: t('명') },
+  { id: 'giraffe', name: t('기린'), cm: 550, counter: t('마리') },
+  { id: 'apartment', name: t('아파트 5층'), cm: 1_500, counter: t('채') },
+  { id: 'building63', name: t('63빌딩'), cm: 24_900, counter: t('개') },
+  { id: 'lotteTower', name: t('롯데월드타워'), cm: 55_500, counter: t('개') },
+  { id: 'hallasan', name: t('한라산'), cm: 194_700, counter: t('개') },
+  { id: 'everest', name: t('에베레스트'), cm: 884_800, counter: t('개') },
+  { id: 'stratosphere', name: t('성층권'), cm: 5_000_000, counter: t('배') },
+  { id: 'karman', name: t('카르만 선'), cm: 10_000_000, counter: t('배') },
+  { id: 'iss', name: t('ISS 궤도'), cm: 40_800_000, counter: t('배') },
+  { id: 'moon', name: t('달까지 거리'), cm: 38_440_000_000, counter: t('배') },
 ];
 
 /**
@@ -211,9 +226,9 @@ export function pickLandmark(cm: number): HeightComparison {
 }
 
 function heightAnalogy({ landmark, ratio }: HeightComparison): string {
-  if (ratio <= 0) return '아직 아무것도 안 쌓았어요';
-  if (ratio < 1) return `${landmark.name}의 ${trim1(ratio)}배`;
-  return `${landmark.name} ${trim1(ratio)}${landmark.counter} 높이`;
+  if (ratio <= 0) return t('아직 아무것도 안 쌓았어요');
+  if (ratio < 1) return t('{0}의 {1}배', landmark.name, trim1(ratio));
+  return t('{0} {1}{2} 높이', landmark.name, trim1(ratio), landmark.counter);
 }
 
 const CM_PER_M = 100;
@@ -246,16 +261,16 @@ const WORK_DAYS_PER_YEAR = 250; // 주5일 기준
  * 그 기준을 `note`에 담아 함께 돌려준다.
  */
 export function formatWorkTime(hours: number): FormattedDuration {
-  if (!Number.isFinite(hours) || hours <= 0) return { text: '0분', note: '' };
+  if (!Number.isFinite(hours) || hours <= 0) return { text: t('0분'), note: '' };
 
   if (hours < 1) {
-    return { text: `${Math.max(1, Math.round(hours * 60))}분`, note: '' };
+    return { text: t('{0}분', Math.max(1, Math.round(hours * 60))), note: '' };
   }
 
   if (hours < WORK_HOURS_PER_DAY) {
     const h = Math.floor(hours);
     const m = Math.round((hours - h) * 60);
-    return { text: m > 0 ? `${h}시간 ${m}분` : `${h}시간`, note: '' };
+    return { text: m > 0 ? t('{0}시간 {1}분', h, m) : t('{0}시간', h), note: '' };
   }
 
   const days = hours / WORK_HOURS_PER_DAY;
@@ -263,8 +278,8 @@ export function formatWorkTime(hours: number): FormattedDuration {
     const d = Math.floor(days);
     const h = Math.round((days - d) * WORK_HOURS_PER_DAY);
     return {
-      text: h > 0 ? `${d}일 ${h}시간` : `${d}일`,
-      note: '하루 8시간 근무 기준',
+      text: h > 0 ? t('{0}일 {1}시간', d, h) : t('{0}일', d),
+      note: t('하루 8시간 근무 기준'),
     };
   }
 
@@ -274,7 +289,7 @@ export function formatWorkTime(hours: number): FormattedDuration {
   // 반올림이 12개월을 만들면 해를 올린다.
   const [yy, mm] = months >= 12 ? [y + 1, 0] : [y, months];
   return {
-    text: mm > 0 ? `${formatKoreanNumber(yy)}년 ${mm}개월` : `${formatKoreanNumber(yy)}년`,
-    note: '주5일 하루 8시간 근무 기준',
+    text: mm > 0 ? t('{0}년 {1}개월', formatKoreanNumber(yy), mm) : t('{0}년', formatKoreanNumber(yy)),
+    note: t('주5일 하루 8시간 근무 기준'),
   };
 }

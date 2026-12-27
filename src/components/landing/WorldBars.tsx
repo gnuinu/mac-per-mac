@@ -7,6 +7,7 @@ import { useInView } from '../../hooks/useInView';
 import { planPile } from '../../pile/plan';
 import burger from '../../assets/burger/assembled.webp';
 import styles from './WorldBars.module.css';
+import { t } from '../../i18n';
 
 /**
  * 열 개가 안 되면 소수 한 자리까지 적는다. 버거 줄 길이는 다른데 전부 "0개"라고
@@ -35,8 +36,8 @@ export function WorldBars({ markets, selected, subject, priceKRW, onSelect }: Pr
   const { places, eras } = groupMarkets(markets);
 
   const groups = [
-    { key: 'places', title: '지금, 다른 나라에서', rows: places },
-    { key: 'eras', title: '그때, 한국에서', rows: eras },
+    { key: 'places', title: t('지금, 다른 나라에서'), rows: places },
+    { key: 'eras', title: t('그때, 한국에서'), rows: eras },
   ].filter((g) => g.rows.length > 0);
 
   return (
@@ -48,11 +49,10 @@ export function WorldBars({ markets, selected, subject, priceKRW, onSelect }: Pr
       aria-labelledby="world-title"
     >
       <h2 id="world-title" className={styles.title}>
-        같은 돈, 다른 빅맥.
+        {t('같은 돈, 다른 빅맥.')}
       </h2>
       <p className={styles.lede}>
-        {subject} {formatWon(priceKRW)}이 어디서, 언제 쓰이느냐에 따라 이만큼 달라집니다.
-        누르면 그곳이 기준이 됩니다.
+        {t('{0} {1}이 어디서, 언제 쓰이느냐에 따라 이만큼 달라집니다. 누르면 그곳이 기준이 됩니다.', subject, formatWon(priceKRW))}
       </p>
 
       <div className={styles.groups}>
@@ -98,7 +98,7 @@ export function WorldBars({ markets, selected, subject, priceKRW, onSelect }: Pr
                           <span className={styles.fill} />
                         </span>
                         <span className={`${styles.count} tnum`}>
-                          {formatShare(count)}개
+                          {t('{0}개', formatShare(count))}
                         </span>
                       </button>
                     </li>
@@ -106,7 +106,7 @@ export function WorldBars({ markets, selected, subject, priceKRW, onSelect }: Pr
                 })}
               </ul>
               {per > 1 ? (
-                <p className={styles.legend}>그림의 버거 하나가 {formatKoreanNumber(per)}개</p>
+                <p className={styles.legend}>{t('그림의 버거 하나가 {0}개', formatKoreanNumber(per))}</p>
               ) : null}
             </div>
           );

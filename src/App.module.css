@@ -158,3 +158,27 @@
   width: 1.1rem;
   color: var(--bun-deep);
 }
+
+/* 지구본만 보이고, 누르면 기기의 언어 목록이 열린다 */
+.lang {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -6px;
+}
+.lang select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.lang:has(:focus-visible) {
+  outline: 2px solid currentColor;
+  border-radius: 50%;
+}
+.lang option {
+  color: #111;
+}

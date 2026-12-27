@@ -1,4 +1,5 @@
 import type { Market } from './types';
+import { t } from '../i18n';
 
 /**
  * 비교 대상 나라를 다루는 순수 함수들.
@@ -100,5 +101,5 @@ export function valuationGap(base: Market, other: Market): number {
 export function formatValuation(gap: number): string | null {
   const pct = Math.round(Math.abs(gap) * 100);
   if (pct < 1) return null;
-  return `${pct}% ${gap < 0 ? '저평가' : '고평가'}`;
+  return `${pct}% ${gap < 0 ? t('저평가') : t('고평가')}`;
 }

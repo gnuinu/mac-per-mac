@@ -2,6 +2,7 @@ import { drawBitten } from '../pile/drawPile';
 import type { BurgerSprite } from '../pile/sprite';
 import { ALTITUDES, EARTH_RADIUS_CM, LANDMARK_ART, MOON } from './landmarks';
 import { landmarkSprite } from './sprites';
+import { t } from '../i18n';
 
 export interface TowerScene {
   /** 쌓은 높이(cm)와 버거 하나의 높이. */
@@ -190,7 +191,7 @@ export function drawTower(
       ctx.arc(mx + dx * r, moonY + dy * r, q * r, 0, Math.PI * 2);
       ctx.fill();
     }
-    tag(ctx, '달', mx + r + 16, moonY + 5, true, labels, w);
+    tag(ctx, t('달'), mx + r + 16, moonY + 5, true, labels, w);
   }
 
   // 땅. 멀리서 보면 지구의 둥근 가장자리가 된다.

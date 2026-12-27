@@ -7,6 +7,7 @@ import { drawBitten, drawBurger } from './drawPile';
 import { burgerSize, MAX_SHOWN, planPile } from './plan';
 import { PileWorld } from './world';
 import styles from './PileStage.module.css';
+import { t } from '../i18n';
 
 interface Props {
   /** 빅맥 개수. 소수면 한 개가 안 되는 몫도 안다. */
@@ -137,13 +138,13 @@ export function PileStage({ count }: Props) {
         ref={ref}
         className={styles.canvas}
         role="img"
-        aria-label={`빅맥 ${formatKoreanNumber(Math.floor(count))}개가 쌓인 그림`}
+        aria-label={t('빅맥 {0}개가 쌓인 그림', formatKoreanNumber(Math.floor(count)))}
         onPointerDown={poke}
       />
       <span className={styles.veil} />
       {plan.per > 1 ? (
         <figcaption className={styles.legend}>
-          그림의 버거 하나가 빅맥 {formatKoreanNumber(plan.per)}개
+          {t('그림의 버거 하나가 빅맥 {0}개', formatKoreanNumber(plan.per))}
         </figcaption>
       ) : null}
     </figure>

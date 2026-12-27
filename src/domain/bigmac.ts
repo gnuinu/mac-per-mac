@@ -1,4 +1,5 @@
 import type { BigMacResult, Scale } from './types';
+import { t } from '../i18n';
 
 /**
  * 열량·높이·최저시급 기본값.
@@ -23,11 +24,11 @@ export const SCALE_THRESHOLDS = {
 } as const;
 
 export const SCALE_LABELS: Record<Scale, string> = {
-  trivial: '한 개도 안 되는 금액',
-  snack: '가볍게 한 끼',
-  meal: '여럿이 나눠 먹을 양',
-  feast: '잔치를 열 수 있는 양',
-  absurd: '현실감이 사라지는 양',
+  trivial: t('한 개도 안 되는 금액'),
+  snack: t('가볍게 한 끼'),
+  meal: t('여럿이 나눠 먹을 양'),
+  feast: t('잔치를 열 수 있는 양'),
+  absurd: t('현실감이 사라지는 양'),
 };
 
 export function scaleOf(count: number): Scale {

@@ -4,6 +4,7 @@ import { useScrollProgress } from '../../hooks/useScrollProgress';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { BurgerArt, type BurgerArtHandle } from './BurgerArt';
 import styles from './Hero.module.css';
+import { t } from '../../i18n';
 
 interface Props {
   bigMacPriceKRW: number;
@@ -69,11 +70,11 @@ export function Hero({ bigMacPriceKRW, calories, heightCm, onStart }: Props) {
         <div className={styles.copy}>
           <div ref={intro} className={styles.intro}>
             <h1 id="hero-title" className={styles.title}>
-              <span className={styles.line}>아무 가격이나,</span>
-              <span className={styles.line}>빅맥으로.</span>
+              <span className={styles.line}>{t('아무 가격이나,')}</span>
+              <span className={styles.line}>{t('빅맥으로.')}</span>
             </h1>
             <p className={styles.lede}>
-              금액을 넣거나 물건 이름을 고르면 빅맥 몇 개인지 세어 드립니다.
+              {t('금액을 넣거나 물건 이름을 고르면 빅맥 몇 개인지 세어 드립니다.')}
             </p>
             <div className={styles.actions}>
               <form className={styles.ask} onSubmit={submit}>
@@ -82,30 +83,29 @@ export function Hero({ bigMacPriceKRW, calories, heightCm, onStart }: Props) {
                   inputMode="numeric"
                   enterKeyHint="go"
                   autoComplete="off"
-                  aria-label="금액(원)"
+                  aria-label={t('금액(원)')}
                   placeholder="1,499,000"
                   value={amount}
                   onChange={(event) => {
                     const digits = event.target.value.replace(/\D/g, '').slice(0, 15);
-                    setAmount(digits ? Number(digits).toLocaleString('ko-KR') : '');
+                    setAmount(digits ? Number(digits).toLocaleString('en-US') : '');
                   }}
                 />
-                <span className={styles.askUnit}>원</span>
+                <span className={styles.askUnit}>{t('원')}</span>
                 <button type="submit" className={styles.primary}>
-                  세어 보기
+                  {t('세어 보기')}
                 </button>
               </form>
               <a className={styles.link} href="#story">
-                어떻게 세는지 보기
+                {t('어떻게 세는지 보기')}
               </a>
             </div>
           </div>
 
           <div ref={basis} className={styles.basis} aria-hidden="true">
-            <p className={styles.basisTitle}>모든 계산은 이 한 개에서.</p>
+            <p className={styles.basisTitle}>{t('모든 계산은 이 한 개에서.')}</p>
             <p className={styles.basisText}>
-              {formatWon(bigMacPriceKRW)}, {calories.toLocaleString('ko-KR')}kcal, 높이{' '}
-              {heightCm}cm.
+              {t('{0}, {1}kcal, 높이 {2}cm.', formatWon(bigMacPriceKRW), calories.toLocaleString('en-US'), heightCm)}
             </p>
           </div>
         </div>
@@ -116,7 +116,7 @@ export function Hero({ bigMacPriceKRW, calories, heightCm, onStart }: Props) {
         <div ref={veil} className={styles.veil} aria-hidden="true" />
 
         <p ref={hint} className={styles.scrollHint} aria-hidden="true">
-          스크롤해서 펼쳐 보기
+          {t('스크롤해서 펼쳐 보기')}
         </p>
       </div>
     </section>

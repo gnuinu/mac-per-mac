@@ -3,6 +3,7 @@ import { formatWon } from '../../domain/format';
 import type { CatalogItem } from '../../domain/types';
 import { ItemIcon } from '../item/ItemIcon';
 import styles from './Marquee.module.css';
+import { t } from '../../i18n';
 
 interface Props {
   items: readonly CatalogItem[];
@@ -23,10 +24,10 @@ export function Marquee({ items, onPick }: Props) {
   return (
     <section className={styles.wrap} aria-labelledby="marquee-title">
       <h2 id="marquee-title" className={styles.title}>
-        무엇이든 눌러 보세요.
+        {t('무엇이든 눌러 보세요.')}
       </h2>
       <p className={styles.lede}>
-        커피 한 잔부터 나라 예산까지, {items.length}가지를 바로 바꿔 볼 수 있습니다.
+        {t('커피 한 잔부터 나라 예산까지, {0}가지를 바로 바꿔 볼 수 있습니다.', items.length)}
       </p>
 
       {rows.map((row, rowIndex) => (

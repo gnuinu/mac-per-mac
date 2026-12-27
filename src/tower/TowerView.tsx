@@ -7,6 +7,7 @@ import { useInView } from '../hooks/useInView';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { cameraAt, drawTower } from './draw';
 import styles from './TowerView.module.css';
+import { t } from '../i18n';
 
 interface Props {
   stackCm: number;
@@ -67,18 +68,18 @@ export function TowerView({ stackCm, burgerCm, value, analogy }: Props) {
 
   return (
     <figure ref={wrap} className={styles.wrap}>
-      <canvas ref={ref} className={styles.canvas} role="img" aria-label={`한 줄로 쌓으면 ${value}. ${analogy}`} />
+      <canvas ref={ref} className={styles.canvas} role="img" aria-label={t('한 줄로 쌓으면 {0}. {1}', value, analogy)} />
       <figcaption className={styles.caption} data-done={done}>
-        <span className={styles.label}>한 줄로 쌓으면</span>
+        <span className={styles.label}>{t('한 줄로 쌓으면')}</span>
         <strong className="tnum">{value}</strong>
         <span>{analogy}</span>
       </figcaption>
       {done && per > 1 ? (
-        <p className={styles.legend}>그림의 버거 하나가 빅맥 {formatKoreanNumber(per)}개 높이</p>
+        <p className={styles.legend}>{t('그림의 버거 하나가 빅맥 {0}개 높이', formatKoreanNumber(per))}</p>
       ) : null}
       {done && !reduced ? (
         <button type="button" className={styles.again} onClick={() => setTake((n) => n + 1)}>
-          다시 보기
+          {t('다시 보기')}
         </button>
       ) : null}
     </figure>

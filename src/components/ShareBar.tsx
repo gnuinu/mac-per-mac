@@ -3,6 +3,7 @@ import type { BigMacResult } from '../domain/types';
 import { copyToClipboard } from '../hooks/useUrlState';
 import { canvasToBlob, downloadBlob, renderCard } from '../share/renderCard';
 import styles from './ShareBar.module.css';
+import { t } from '../i18n';
 
 interface Props {
   subject: string;
@@ -50,12 +51,12 @@ export function ShareBar({
         ...(marketName ? { marketName } : {}),
       });
       const blob = await canvasToBlob(canvas);
-      const filename = `빅맥계산기-${subject}.png`;
+      const filename = t('빅맥계산기-{0}.png', subject);
       const file = new File([blob], filename, { type: 'image/png' });
 
       // Web Share가 파일을 받을 수 있으면 공유, 아니면 다운로드로 폴백.
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: '빅맥계산기' });
+        await navigator.share({ files: [file], title: t('빅맥계산기') });
       } else {
         downloadBlob(blob, filename);
         flash('saved');
@@ -82,22 +83,22 @@ export function ShareBar({
         onClick={shareImage}
         disabled={busy}
       >
-        {feedback === 'saved' ? '저장했어요' : '이미지로 공유'}
+        {feedback === 'saved' ? t('저장했어요') : t('이미지로 공유')}
       </button>
       <button
         type="button"
         className={`${styles.button} ${styles.secondary}`}
         onClick={copyLink}
       >
-        {feedback === 'copied' ? '복사했어요' : '링크 복사'}
+        {feedback === 'copied' ? t('복사했어요') : t('링크 복사')}
       </button>
       {/* 되돌리기는 눈에 띌 필요가 없다. 공유 두 개가 주인공이다. */}
       <button type="button" className={styles.reset} onClick={onReset}>
-        초기화
+        {t('초기화')}
       </button>
       {feedback === 'failed' ? (
         <span className={styles.failed} role="status">
-          잘 안 됐어요. 다시 눌러보세요.
+          {t('잘 안 됐어요. 다시 눌러보세요.')}
         </span>
       ) : null}
     </div>

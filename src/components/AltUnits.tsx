@@ -2,6 +2,7 @@ import { formatKoreanNumber } from '../domain/format';
 import type { AltUnitCount } from '../domain/units';
 import { ItemIcon } from './item/ItemIcon';
 import styles from './AltUnits.module.css';
+import { t } from '../i18n';
 
 interface Props {
   units: AltUnitCount[];
@@ -19,8 +20,8 @@ export function AltUnits({ units, onPick }: Props) {
   if (units.length === 0) return null;
 
   return (
-    <section className={styles.wrap} aria-label="같은 금액을 다른 단위로">
-      <p className={styles.label}>이 돈이면 또</p>
+    <section className={styles.wrap} aria-label={t('같은 금액을 다른 단위로')}>
+      <p className={styles.label}>{t('이 돈이면 또')}</p>
       <ul className={styles.list}>
         {units.map(({ item, counter, count }) => (
           <li key={item.id}>
@@ -28,7 +29,7 @@ export function AltUnits({ units, onPick }: Props) {
               type="button"
               className={styles.row}
               onClick={() => onPick(item.id)}
-              title={`${item.name} 기준으로 보기`}
+              title={t('{0} 기준으로 보기', item.name)}
             >
               <span className={styles.name}>
                 <ItemIcon item={item} size={20} className={styles.glyph} />

@@ -10,6 +10,7 @@ import { drawBitten } from '../pile/drawPile';
 import { burgerSize, planPile } from '../pile/plan';
 import { loadBurger } from '../pile/sprite';
 import { PileWorld } from '../pile/world';
+import { t } from '../i18n';
 
 /**
  * 공유 카드 Canvas 렌더러. React를 모르고, DOM에서는 canvas만 만진다.
@@ -84,7 +85,7 @@ export async function renderCard(input: CardInput): Promise<HTMLCanvasElement> {
 
   // 주인공: 큰 숫자. 첫 화면 제목과 같은 구운 빵 색이다.
   const whole = result.wholeCount;
-  const headline = whole > 0 ? `빅맥 ${formatKoreanNumber(whole)}개` : '빅맥 한 개도 안 돼요';
+  const headline = whole > 0 ? t('빅맥 {0}개', formatKoreanNumber(whole)) : t('빅맥 한 개도 안 돼요');
   const size = fit(ctx, headline, 800, 190, inner);
   const toast = ctx.createLinearGradient(PAD, 0, PAD + ctx.measureText(headline).width, 0);
   toast.addColorStop(0, '#c26a16');
@@ -97,9 +98,9 @@ export async function renderCard(input: CardInput): Promise<HTMLCanvasElement> {
   const height = formatHeight(result.stackHeightCm);
   const work = formatWorkTime(result.workHours);
   const facts: readonly (readonly [string, string])[] = [
-    ['쌓으면', `${height.value}, ${height.analogy}`],
-    ['다 먹으면', formatCalories(result.calories)],
-    ['벌려면', `최저시급으로 ${work.text}`],
+    [t('쌓으면'), `${height.value}, ${height.analogy}`],
+    [t('다 먹으면'), formatCalories(result.calories)],
+    [t('벌려면'), t('최저시급으로 {0}', work.text)],
   ];
   let y = 540;
   for (const [label, value] of facts) {
@@ -140,13 +141,13 @@ export async function renderCard(input: CardInput): Promise<HTMLCanvasElement> {
   ctx.letterSpacing = '0px';
   ctx.font = `600 28px ${SANS}`;
   ctx.fillStyle = '#fff';
-  ctx.fillText('빅맥계산기', PAD, floor + 54);
+  ctx.fillText(t('빅맥계산기'), PAD, floor + 54);
   ctx.textAlign = 'right';
   ctx.font = `400 26px ${SANS}`;
   ctx.fillStyle = 'rgba(255,255,255,.75)';
-  const basis = `${input.marketName ? `${input.marketName} 기준 ` : ''}한 개 ${formatWon(input.bigMacPriceKRW)}`;
+  const basis = t('{0}한 개 {1}', input.marketName ? t('{0} 기준 ', input.marketName) : '', formatWon(input.bigMacPriceKRW));
   ctx.fillText(
-    per > 1 ? `그림의 하나가 ${formatKoreanNumber(per)}개, ${basis}` : basis,
+    per > 1 ? t('그림의 하나가 {0}개, {1}', formatKoreanNumber(per), basis) : basis,
     WIDTH - PAD,
     floor + 54,
   );

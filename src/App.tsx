@@ -17,6 +17,7 @@ import { AmountInput } from './components/AmountInput';
 import { AltUnits } from './components/AltUnits';
 import { CatalogSearch } from './components/CatalogSearch';
 import { EmptyState, type Example } from './components/EmptyState';
+import { LangSelect } from './components/LangSelect';
 import { MarketPicker } from './components/MarketPicker';
 import { PresetChips } from './components/PresetChips';
 import { ResultPanel } from './components/ResultPanel';
@@ -28,6 +29,7 @@ import { Nav } from './components/landing/Nav';
 import { Story } from './components/landing/Story';
 import { WorldBars } from './components/landing/WorldBars';
 import styles from './App.module.css';
+import { t } from './i18n';
 
 interface State {
   /** 무엇의 가격인지. 직접 입력이면 빈 문자열. */
@@ -84,7 +86,7 @@ function reducer(state: State, action: Action): State {
       return {
         ...INITIAL,
         marketId: state.marketId,
-        subject: '입력한 금액',
+        subject: t('입력한 금액'),
         priceKRW: action.priceKRW,
       };
 
@@ -116,7 +118,7 @@ function reducer(state: State, action: Action): State {
       return {
         ...INITIAL,
         marketId: state.marketId,
-        subject: action.subject || '입력한 금액',
+        subject: action.subject || t('입력한 금액'),
         priceKRW: action.priceKRW,
       };
 
@@ -168,14 +170,16 @@ export default function App() {
 
     let landed = false;
     if (initial.priceKRW !== null) {
+      // 다른 언어로 보던 사람이 보낸 링크도 이쪽 언어의 이름으로 보여 준다
+      const known = data.catalog.find((entry) => entry.aliases?.includes(initial.query));
       dispatch({
         type: 'restore',
-        subject: initial.query,
+        subject: known?.name ?? initial.query,
         priceKRW: initial.priceKRW,
       });
       landed = true;
     } else if (initial.query) {
-      const item = data.catalog.find((entry) => entry.name === initial.query);
+      const item = data.catalog.find((entry) => entry.name === initial.query || entry.aliases?.includes(initial.query));
       if (item) {
         dispatch({ type: 'pick', item });
         landed = true;
@@ -277,9 +281,9 @@ export default function App() {
 
   const badge =
     state.lookup?.source === 'estimate'
-      ? '추정치'
+      ? t('추정치')
       : state.lookup?.source === 'shopping'
-        ? '쇼핑몰 최저가 기준'
+        ? t('쇼핑몰 최저가 기준')
         : undefined;
 
   const selectMarket = (picked: Market) =>
@@ -296,8 +300,9 @@ export default function App() {
         trailing={
           <div className={styles.meta}>
             {origin === 'fallback' && !loading ? (
-              <span className={styles.offline}>오프라인</span>
+              <span className={styles.offline}>{t('오프라인')}</span>
             ) : null}
+            <LangSelect className={styles.lang} />
             <MarketPicker
               markets={data.markets}
               selected={market}
@@ -333,10 +338,10 @@ export default function App() {
         <section id="calc" className={styles.calc} aria-labelledby="calc-title">
           <div className={styles.calcHead}>
             <h2 id="calc-title" className={styles.sectionTitle}>
-              이제 직접 넣어 보세요.
+              {t('이제 직접 넣어 보세요.')}
             </h2>
             <p className={styles.sectionLede}>
-              금액을 치거나, 이름으로 찾거나, 아래에서 하나 골라 보세요.
+              {t('금액을 치거나, 이름으로 찾거나, 아래에서 하나 골라 보세요.')}
             </p>
           </div>
 
@@ -353,7 +358,7 @@ export default function App() {
                 onLookup={runLookup}
               />
               <div className={styles.chipsGroup}>
-                <p className={styles.sectionLabel}>많이 눌러 보는 것</p>
+                <p className={styles.sectionLabel}>{t('많이 눌러 보는 것')}</p>
                 <PresetChips items={chips} activeId={state.pickedId} onPick={pick} />
               </div>
             </div>
@@ -416,7 +421,7 @@ export default function App() {
           <WorldBars
             markets={data.markets}
             selected={market}
-            subject={state.priceKRW !== null ? state.subject || '입력한 금액' : example!.item.name}
+            subject={state.priceKRW !== null ? state.subject || t('입력한 금액') : example!.item.name}
             priceKRW={state.priceKRW ?? example!.item.priceKRW}
             onSelect={selectMarket}
           />
@@ -427,14 +432,13 @@ export default function App() {
         <div className={styles.footerInner}>
           <p className={styles.footerBrand}>
             <BurgerIcon className={styles.footerMark} />
-            빅맥계산기
+            {t('빅맥계산기')}
           </p>
-          <p>빅맥 가격 출처: {market.source}</p>
+          <p>{t('빅맥 가격 출처: {0}', market.source)}</p>
           <p>
-            노동시간은 {market.name} 최저시급 {formatWon(Math.round(minimumWageKRW(market)))}
-            을 기준으로 셉니다.
+            {t('노동시간은 {0} 최저시급 {1}을 기준으로 셉니다.', market.name, formatWon(Math.round(minimumWageKRW(market))))}
           </p>
-          <p>그림과 이름은 재미로 만든 것이며 어떤 회사와도 관계가 없습니다.</p>
+          <p>{t('그림과 이름은 재미로 만든 것이며 어떤 회사와도 관계가 없습니다.')}</p>
         </div>
       </footer>
     </>

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ChangeEvent } from 'react';
 import styles from './AmountInput.module.css';
+import { t } from '../i18n';
 
 interface Props {
   value: number | null;
@@ -73,7 +74,7 @@ export function AmountInput({ value, onChange }: Props) {
 
   return (
     <div className={styles.wrap}>
-      <span className={styles.label}>직접 입력</span>
+      <span className={styles.label}>{t('직접 입력')}</span>
       <input
         ref={ref}
         className={`${styles.input} tnum`}
@@ -82,12 +83,12 @@ export function AmountInput({ value, onChange }: Props) {
         inputMode="numeric"
         autoComplete="off"
         enterKeyHint="done"
-        aria-label="금액 (원)"
+        aria-label={t('금액 (원)')}
         placeholder="0"
         value={display}
         onChange={handleChange}
       />
-      <span className={styles.unit}>원</span>
+      <span className={styles.unit}>{t('원')}</span>
     </div>
   );
 }

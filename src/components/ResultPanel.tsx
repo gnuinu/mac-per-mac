@@ -14,6 +14,7 @@ import { PileStage } from '../pile/PileStage';
 import { TowerView } from '../tower/TowerView';
 import { RollingNumber } from './RollingNumber';
 import styles from './ResultPanel.module.css';
+import { t } from '../i18n';
 
 interface Props {
   subject: string;
@@ -25,8 +26,8 @@ interface Props {
 
 const SOURCE_BADGE: Record<PriceLookupResult['source'], string | null> = {
   catalog: null,
-  shopping: '쇼핑몰 최저가 기준',
-  estimate: '추정치',
+  shopping: t('쇼핑몰 최저가 기준'),
+  estimate: t('추정치'),
 };
 
 /** "22만 2,807"처럼 길어지면 "개"가 밀려나지 않게 한 단계씩 줄인다. */
@@ -51,7 +52,7 @@ export function ResultPanel({
   return (
     <section
       className={styles.wrap}
-      aria-label="환산 결과"
+      aria-label={t('환산 결과')}
     >
       <div className={styles.head}>
         <p className={styles.subject}>
@@ -72,7 +73,7 @@ export function ResultPanel({
             className={`${styles.count} ${countSize(formatKoreanNumber(result.wholeCount))}`}
             text={formatKoreanNumber(result.wholeCount)}
           />
-          <span className={styles.countUnit}>개</span>
+          <span className={styles.countUnit}>{t('개#결과')}</span>
         </p>
         <p className={styles.scale}>{SCALE_LABELS[result.scale]}</p>
       </div>
@@ -81,16 +82,14 @@ export function ResultPanel({
 
       {result.remainderKRW > 0 && result.wholeCount > 0 ? (
         <p className={styles.remainder}>
-          그리고 <strong className="tnum">{formatWon(result.remainderKRW)}</strong>이
-          남아요.
+          {t('그리고')}{' '}<strong className="tnum">{formatWon(result.remainderKRW)}</strong>{t('이 남아요.')}
         </p>
       ) : null}
 
       {result.wholeCount === 0 ? (
         <p className={styles.remainder}>
-          한 개까지{' '}
-          <strong className="tnum">{formatWon(bigMacPriceKRW - priceKRW)}</strong>{' '}
-          모자라요.
+          {t('한 개까지')}{' '}
+          <strong className="tnum">{formatWon(bigMacPriceKRW - priceKRW)}</strong>{' '}{t('모자라요.')}
         </p>
       ) : null}
 
@@ -105,15 +104,15 @@ export function ResultPanel({
 
       <dl className={styles.facts}>
         <div>
-          <dt>다 먹으면</dt>
+          <dt>{t('다 먹으면')}</dt>
           <dd className="tnum">{formatCalories(result.calories)}</dd>
           <dd className={styles.sub}>{formatCaloriesAnalogy(result.calories)}</dd>
         </div>
         <div>
-          <dt>벌려면</dt>
+          <dt>{t('벌려면')}</dt>
           <dd className="tnum">{work.text}</dd>
           <dd className={styles.sub}>
-            {work.note ? `${work.note}, 최저시급으로` : '최저시급으로 일해서'}
+            {work.note ? t('{0}, 최저시급으로', work.note) : t('최저시급으로 일해서')}
           </dd>
         </div>
       </dl>
@@ -128,17 +127,14 @@ export function ResultPanel({
               target="_blank"
               rel="noreferrer noopener"
             >
-              출처
+              {t('출처')}
             </a>
           ) : null}
         </p>
       ) : null}
 
       <p className="visually-hidden">
-        빅맥 {formatCount(result.wholeCount)}, 총 열량{' '}
-        {formatCalories(result.calories)}, 쌓은 높이 {height.value} ({height.analogy}),
-        필요 노동시간 {work.text}
-        {uncertain ? ', 가격은 추정치입니다' : ''}
+        {t('빅맥 {0}, 총 열량 {1}, 쌓은 높이 {2} ({3}), 필요 노동시간 {4}{5}', formatCount(result.wholeCount), formatCalories(result.calories), height.value, height.analogy, work.text, uncertain ? t(', 가격은 추정치입니다') : '')}
       </p>
     </section>
   );

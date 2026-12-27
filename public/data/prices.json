@@ -17,7 +17,12 @@
       "fxToKRW": 1,
       "minimumWage": 10320,
       "updatedAt": "2026-12-23",
-      "source": "한국맥도날드 가격 인상 공지"
+      "source": "한국맥도날드 가격 인상 공지",
+      "i18n": {
+        "en": ["South Korea", "McDonald's Korea price announcement"],
+        "ja": ["韓国", "韓国マクドナルドの値上げ告知"],
+        "zh": ["韩国", "韩国麦当劳涨价公告"]
+      }
     },
     {
       "id": "US",
@@ -30,7 +35,12 @@
       "minimumWage": 7.25,
       "updatedAt": "2026-12-23",
       "source": "이코노미스트 빅맥 지수 2026년 7월",
-      "note": "최저임금은 연방 기준입니다. 주에 따라 두 배 이상인 곳도 많습니다."
+      "note": "최저임금은 연방 기준입니다. 주에 따라 두 배 이상인 곳도 많습니다.",
+      "i18n": {
+        "en": ["United States", "The Economist Big Mac Index, July 2026", "This is the federal minimum wage. Many states pay more than twice as much."],
+        "ja": ["アメリカ", "エコノミスト誌ビッグマック指数、2026年7月", "最低賃金は連邦基準です。州によっては2倍以上のところも多くあります。"],
+        "zh": ["美国", "《经济学人》巨无霸指数，2026年7月", "最低工资按联邦标准，许多州高出一倍以上。"]
+      }
     },
     {
       "id": "JP",
@@ -43,7 +53,12 @@
       "minimumWage": 1177,
       "updatedAt": "2026-12-23",
       "source": "이코노미스트 빅맥 지수 2026년 7월",
-      "note": "최저임금은 전국 가중평균입니다. 도도부현마다 다릅니다."
+      "note": "최저임금은 전국 가중평균입니다. 도도부현마다 다릅니다.",
+      "i18n": {
+        "en": ["Japan", "The Economist Big Mac Index, July 2026", "The minimum wage is the national weighted average. It differs by prefecture."],
+        "ja": ["日本", "エコノミスト誌ビッグマック指数、2026年7月", "最低賃金は全国加重平均です。都道府県ごとに違います。"],
+        "zh": ["日本", "《经济学人》巨无霸指数，2026年7月", "最低工资为全国加权平均，各都道府县不同。"]
+      }
     },
     {
       "id": "CN",
@@ -56,7 +71,12 @@
       "minimumWage": 25,
       "updatedAt": "2026-12-23",
       "source": "이코노미스트 빅맥 지수 2026년 7월",
-      "note": "최저임금은 상하이 시급 기준입니다. 성·시마다 크게 다릅니다."
+      "note": "최저임금은 상하이 시급 기준입니다. 성·시마다 크게 다릅니다.",
+      "i18n": {
+        "en": ["China", "The Economist Big Mac Index, July 2026", "The minimum wage is Shanghai's hourly rate. It varies widely by region."],
+        "ja": ["中国", "エコノミスト誌ビッグマック指数、2026年7月", "最低賃金は上海の時給基準です。省や市によって大きく違います。"],
+        "zh": ["中国", "《经济学人》巨无霸指数，2026年7月", "最低工资按上海时薪计算，各省市差别很大。"]
+      }
     },
     {
       "id": "TW",
@@ -68,7 +88,12 @@
       "fxToKRW": 40.4,
       "minimumWage": 196,
       "updatedAt": "2026-12-23",
-      "source": "이코노미스트 빅맥 지수 2026년 7월"
+      "source": "이코노미스트 빅맥 지수 2026년 7월",
+      "i18n": {
+        "en": ["Taiwan", "The Economist Big Mac Index, July 2026"],
+        "ja": ["台湾", "エコノミスト誌ビッグマック指数、2026年7月"],
+        "zh": ["台湾", "《经济学人》巨无霸指数，2026年7月"]
+      }
     },
     {
       "id": "TH",
@@ -81,7 +106,12 @@
       "minimumWage": 50,
       "updatedAt": "2026-12-23",
       "source": "이코노미스트 빅맥 지수 2026년 7월",
-      "note": "최저임금은 방콕 일급 400바트를 8시간으로 나눈 값입니다."
+      "note": "최저임금은 방콕 일급 400바트를 8시간으로 나눈 값입니다.",
+      "i18n": {
+        "en": ["Thailand", "The Economist Big Mac Index, July 2026", "The minimum wage is Bangkok's 400 baht a day divided by 8 hours."],
+        "ja": ["タイ", "エコノミスト誌ビッグマック指数、2026年7月", "最低賃金はバンコクの日給400バーツを8時間で割った額です。"],
+        "zh": ["泰国", "《经济学人》巨无霸指数，2026年7月", "最低工资为曼谷日薪 400 泰铢除以 8 小时。"]
+      }
     },
     {
       "id": "VN",
@@ -94,7 +124,12 @@
       "minimumWage": 25500,
       "updatedAt": "2026-12-23",
       "source": "이코노미스트 빅맥 지수 2026년 7월",
-      "note": "최저임금은 하노이와 호찌민이 속한 1지역 시급입니다."
+      "note": "최저임금은 하노이와 호찌민이 속한 1지역 시급입니다.",
+      "i18n": {
+        "en": ["Vietnam", "The Economist Big Mac Index, July 2026", "The minimum wage is the hourly rate for Region 1, which includes Hanoi and Ho Chi Minh City."],
+        "ja": ["ベトナム", "エコノミスト誌ビッグマック指数、2026年7月", "最低賃金はハノイとホーチミンを含む第1地域の時給です。"],
+        "zh": ["越南", "《经济学人》巨无霸指数，2026年7月", "最低工资为河内和胡志明市所在的一类地区时薪。"]
+      }
     },
     {
       "id": "IN",
@@ -108,7 +143,12 @@
       "uncertain": true,
       "updatedAt": "2026-12-23",
       "source": "이코노미스트 빅맥 지수 2026년 7월",
-      "note": "인도에는 소고기 빅맥이 없어 마하라자 맥 가격입니다. 빅맥 지수도 같은 방식으로 냅니다."
+      "note": "인도에는 소고기 빅맥이 없어 마하라자 맥 가격입니다. 빅맥 지수도 같은 방식으로 냅니다.",
+      "i18n": {
+        "en": ["India", "The Economist Big Mac Index, July 2026", "India has no beef Big Mac, so this is the Maharaja Mac. The Big Mac Index does the same."],
+        "ja": ["インド", "エコノミスト誌ビッグマック指数、2026年7月", "インドには牛肉のビッグマックがないため、マハラジャマックの価格です。ビッグマック指数も同じ方法です。"],
+        "zh": ["印度", "《经济学人》巨无霸指数，2026年7月", "印度没有牛肉巨无霸，这里用大君汉堡的价格，巨无霸指数也是如此。"]
+      }
     },
     {
       "id": "GB",
@@ -120,7 +160,12 @@
       "fxToKRW": 1712,
       "minimumWage": 12.71,
       "updatedAt": "2026-12-23",
-      "source": "이코노미스트 빅맥 지수 2026년 7월"
+      "source": "이코노미스트 빅맥 지수 2026년 7월",
+      "i18n": {
+        "en": ["United Kingdom", "The Economist Big Mac Index, July 2026"],
+        "ja": ["イギリス", "エコノミスト誌ビッグマック指数、2026年7月"],
+        "zh": ["英国", "《经济学人》巨无霸指数，2026年7月"]
+      }
     },
     {
       "id": "DE",
@@ -134,7 +179,12 @@
       "uncertain": true,
       "updatedAt": "2026-12-23",
       "source": "이코노미스트 빅맥 지수 2026년 7월",
-      "note": "빅맥 값은 독일만 따로 나오지 않아 유로존 평균입니다."
+      "note": "빅맥 값은 독일만 따로 나오지 않아 유로존 평균입니다.",
+      "i18n": {
+        "en": ["Germany", "The Economist Big Mac Index, July 2026", "Germany is not listed on its own, so the Big Mac price is the euro area average."],
+        "ja": ["ドイツ", "エコノミスト誌ビッグマック指数、2026年7月", "ドイツ単独の値がないため、ビッグマックの値段はユーロ圏の平均です。"],
+        "zh": ["德国", "《经济学人》巨无霸指数，2026年7月", "德国没有单独数据，巨无霸价格取欧元区平均。"]
+      }
     },
     {
       "id": "CH",
@@ -147,7 +197,12 @@
       "minimumWage": 24.59,
       "updatedAt": "2026-12-23",
       "source": "이코노미스트 빅맥 지수 2026년 7월",
-      "note": "스위스에는 전국 최저임금이 없습니다. 제네바 주 기준입니다."
+      "note": "스위스에는 전국 최저임금이 없습니다. 제네바 주 기준입니다.",
+      "i18n": {
+        "en": ["Switzerland", "The Economist Big Mac Index, July 2026", "Switzerland has no national minimum wage. This is the canton of Geneva."],
+        "ja": ["スイス", "エコノミスト誌ビッグマック指数、2026年7月", "スイスには全国の最低賃金がありません。ジュネーブ州の基準です。"],
+        "zh": ["瑞士", "《经济学人》巨无霸指数，2026年7月", "瑞士没有全国最低工资，这里按日内瓦州计算。"]
+      }
     },
     {
       "id": "AU",
@@ -159,7 +214,12 @@
       "fxToKRW": 870,
       "minimumWage": 26.44,
       "updatedAt": "2026-12-23",
-      "source": "이코노미스트 빅맥 지수 2026년 7월"
+      "source": "이코노미스트 빅맥 지수 2026년 7월",
+      "i18n": {
+        "en": ["Australia", "The Economist Big Mac Index, July 2026"],
+        "ja": ["オーストラリア", "エコノミスト誌ビッグマック指数、2026年7月"],
+        "zh": ["澳大利亚", "《经济学人》巨无霸指数，2026年7月"]
+      }
     },
     {
       "id": "KR-2000",
@@ -174,7 +234,12 @@
       "minimumWage": 1600,
       "updatedAt": "2000-12-31",
       "source": "2000년 최저임금 고시 · 빅맥 값은 추정",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Korea in 2000", "2000 minimum wage notice. The Big Mac price is an estimate"],
+        "ja": ["2000年の韓国", "2000年の最低賃金告示。ビッグマックの値段は推定"],
+        "zh": ["2000年的韩国", "2000年最低工资公告，巨无霸价格为估算"]
+      }
     },
     {
       "id": "KR-2010",
@@ -189,7 +254,12 @@
       "minimumWage": 4110,
       "updatedAt": "2010-12-31",
       "source": "2010년 최저임금 고시 · 빅맥 값은 추정",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Korea in 2010", "2010 minimum wage notice. The Big Mac price is an estimate"],
+        "ja": ["2010年の韓国", "2010年の最低賃金告示。ビッグマックの値段は推定"],
+        "zh": ["2010年的韩国", "2010年最低工资公告，巨无霸价格为估算"]
+      }
     },
     {
       "id": "KR-2015",
@@ -204,7 +274,12 @@
       "minimumWage": 5580,
       "updatedAt": "2015-12-31",
       "source": "2015년 최저임금 고시 · 빅맥 값은 추정",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Korea in 2015", "2015 minimum wage notice. The Big Mac price is an estimate"],
+        "ja": ["2015年の韓国", "2015年の最低賃金告示。ビッグマックの値段は推定"],
+        "zh": ["2015年的韩国", "2015年最低工资公告，巨无霸价格为估算"]
+      }
     },
     {
       "id": "KR-2020",
@@ -219,7 +294,12 @@
       "minimumWage": 8590,
       "updatedAt": "2020-12-31",
       "source": "2020년 최저임금 고시 · 빅맥 값은 추정",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Korea in 2020", "2020 minimum wage notice. The Big Mac price is an estimate"],
+        "ja": ["2020年の韓国", "2020年の最低賃金告示。ビッグマックの値段は推定"],
+        "zh": ["2020年的韩国", "2020年最低工资公告，巨无霸价格为估算"]
+      }
     },
     {
       "id": "KR-2023",
@@ -234,7 +314,12 @@
       "minimumWage": 9620,
       "updatedAt": "2023-12-31",
       "source": "2023년 최저임금 고시 · 빅맥 값은 추정",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Korea in 2023", "2023 minimum wage notice. The Big Mac price is an estimate"],
+        "ja": ["2023年の韓国", "2023年の最低賃金告示。ビッグマックの値段は推定"],
+        "zh": ["2023年的韩国", "2023年最低工资公告，巨无霸价格为估算"]
+      }
     }
   ],
   "catalog": [
@@ -244,7 +329,12 @@
       "priceKRW": 1499000,
       "category": "전자기기",
       "emoji": "🖥️",
-      "priceNote": "애플 공식 판매가, 2026년 12월 23일 기준"
+      "priceNote": "애플 공식 판매가, 2026년 12월 23일 기준",
+      "i18n": {
+        "en": ["Mac mini M6", "Apple's official price, Dec 23, 2026"],
+        "ja": ["Mac mini M6", "Apple公式価格、2026年12月23日時点"],
+        "zh": ["Mac mini M6", "苹果官方售价，2026年12月23日"]
+      }
     },
     {
       "id": "macbook-air",
@@ -252,7 +342,12 @@
       "priceKRW": 2190000,
       "category": "전자기기",
       "emoji": "💻",
-      "priceNote": "애플 공식 판매가, 2026년 12월 23일 기준"
+      "priceNote": "애플 공식 판매가, 2026년 12월 23일 기준",
+      "i18n": {
+        "en": ["MacBook Air M5 13-inch", "Apple's official price, Dec 23, 2026"],
+        "ja": ["MacBook Air M5 13インチ", "Apple公式価格、2026年12月23日時点"],
+        "zh": ["MacBook Air M5 13 英寸", "苹果官方售价，2026年12月23日"]
+      }
     },
     {
       "id": "macbook-pro",
@@ -260,7 +355,12 @@
       "priceKRW": 4990000,
       "category": "전자기기",
       "emoji": "💻",
-      "priceNote": "애플 공식 판매가, 2026년 12월 23일 기준"
+      "priceNote": "애플 공식 판매가, 2026년 12월 23일 기준",
+      "i18n": {
+        "en": ["MacBook Pro 16-inch M5 Pro", "Apple's official price, Dec 23, 2026"],
+        "ja": ["MacBook Pro 16インチ M5 Pro", "Apple公式価格、2026年12月23日時点"],
+        "zh": ["MacBook Pro 16 英寸 M5 Pro", "苹果官方售价，2026年12月23日"]
+      }
     },
     {
       "id": "iphone-18-pro",
@@ -268,7 +368,12 @@
       "priceKRW": 1990000,
       "category": "전자기기",
       "emoji": "📱",
-      "priceNote": "애플 공식 판매가, 2026년 12월 23일 기준"
+      "priceNote": "애플 공식 판매가, 2026년 12월 23일 기준",
+      "i18n": {
+        "en": ["iPhone 18 Pro 256GB", "Apple's official price, Dec 23, 2026"],
+        "ja": ["iPhone 18 Pro 256GB", "Apple公式価格、2026年12月23日時点"],
+        "zh": ["iPhone 18 Pro 256GB", "苹果官方售价，2026年12月23日"]
+      }
     },
     {
       "id": "galaxy-s26",
@@ -276,7 +381,12 @@
       "priceKRW": 1947000,
       "category": "전자기기",
       "emoji": "📱",
-      "priceNote": "256GB 출고가, 2026년 10월 인상분 반영"
+      "priceNote": "256GB 출고가, 2026년 10월 인상분 반영",
+      "i18n": {
+        "en": ["Galaxy S26 Ultra", "256GB list price after the October 2026 increase"],
+        "ja": ["Galaxy S26 Ultra", "256GBの定価、2026年10月の値上げ後"],
+        "zh": ["Galaxy S26 Ultra", "256GB 官方定价，含 2026年10月涨价"]
+      }
     },
     {
       "id": "airpods-pro",
@@ -284,7 +394,12 @@
       "priceKRW": 369000,
       "category": "전자기기",
       "emoji": "🎧",
-      "priceNote": "애플 공식 판매가, 2026년 12월 23일 기준"
+      "priceNote": "애플 공식 판매가, 2026년 12월 23일 기준",
+      "i18n": {
+        "en": ["AirPods Pro 3", "Apple's official price, Dec 23, 2026"],
+        "ja": ["AirPods Pro 3", "Apple公式価格、2026年12月23日時点"],
+        "zh": ["AirPods Pro 3", "苹果官方售价，2026年12月23日"]
+      }
     },
     {
       "id": "ps5-pro",
@@ -292,7 +407,12 @@
       "priceKRW": 1298000,
       "category": "전자기기",
       "emoji": "🎮",
-      "priceNote": "권장소비자가, 2026년 5월 인상분 반영"
+      "priceNote": "권장소비자가, 2026년 5월 인상분 반영",
+      "i18n": {
+        "en": ["PlayStation 5 Pro", "Suggested retail price after the May 2026 increase"],
+        "ja": ["PlayStation 5 Pro", "希望小売価格、2026年5月の値上げ後"],
+        "zh": ["PlayStation 5 Pro", "建议零售价，含 2026年5月涨价"]
+      }
     },
     {
       "id": "switch-2",
@@ -300,7 +420,12 @@
       "priceKRW": 758000,
       "category": "전자기기",
       "emoji": "🎮",
-      "priceNote": "희망소비자가, 2026년 9월 인상분 반영"
+      "priceNote": "희망소비자가, 2026년 9월 인상분 반영",
+      "i18n": {
+        "en": ["Nintendo Switch 2", "Suggested retail price after the September 2026 increase"],
+        "ja": ["Nintendo Switch 2", "希望小売価格、2026年9月の値上げ後"],
+        "zh": ["任天堂 Switch 2", "建议零售价，含 2026年9月涨价"]
+      }
     },
     {
       "id": "ipad-air",
@@ -308,7 +433,12 @@
       "priceKRW": 1249000,
       "category": "전자기기",
       "emoji": "📱",
-      "priceNote": "애플 공식 판매가, 2026년 12월 23일 기준"
+      "priceNote": "애플 공식 판매가, 2026년 12월 23일 기준",
+      "i18n": {
+        "en": ["iPad Air 11-inch 128GB", "Apple's official price, Dec 23, 2026"],
+        "ja": ["iPad Air 11インチ 128GB", "Apple公式価格、2026年12月23日時点"],
+        "zh": ["iPad Air 11 英寸 128GB", "苹果官方售价，2026年12月23日"]
+      }
     },
     {
       "id": "oled-tv",
@@ -316,7 +446,12 @@
       "priceKRW": 3290000,
       "category": "전자기기",
       "emoji": "📺",
-      "priceNote": "LG 2026년형 B6 출하가, 매장 값은 더 쌉니다"
+      "priceNote": "LG 2026년형 B6 출하가, 매장 값은 더 쌉니다",
+      "i18n": {
+        "en": ["65-inch OLED TV", "LG B6 (2026) list price. Shops sell it for less"],
+        "ja": ["65インチ有機ELテレビ", "LG 2026年型B6の出荷価格。店頭ではもっと安い"],
+        "zh": ["65 英寸 OLED 电视", "LG 2026 款 B6 出厂价，店里更便宜"]
+      }
     },
     {
       "id": "ddareungi",
@@ -324,7 +459,12 @@
       "priceKRW": 30000,
       "category": "탈것",
       "emoji": "🚲",
-      "priceNote": "1시간권, 2026년 8월 기준"
+      "priceNote": "1시간권, 2026년 8월 기준",
+      "i18n": {
+        "en": ["Seoul bike-share, 1 year", "One-hour pass, August 2026"],
+        "ja": ["ソウル市の自転車シェア1年券", "1時間券、2026年8月時点"],
+        "zh": ["首尔公共自行车年票", "1 小时票，2026年8月"]
+      }
     },
     {
       "id": "road-bike",
@@ -333,7 +473,12 @@
       "category": "탈것",
       "emoji": "🚴",
       "priceNote": "2026년 2월 추정",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Beginner road bike", "Estimate, February 2026"],
+        "ja": ["入門用ロードバイク", "2026年2月の推定"],
+        "zh": ["入门公路自行车", "2026年2月估算"]
+      }
     },
     {
       "id": "e-scooter",
@@ -342,7 +487,12 @@
       "category": "탈것",
       "emoji": "🛴",
       "priceNote": "2026년 2월 추정",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Electric scooter", "Estimate, February 2026"],
+        "ja": ["電動キックボード", "2026年2月の推定"],
+        "zh": ["电动滑板车", "2026年2月估算"]
+      }
     },
     {
       "id": "casper",
@@ -350,7 +500,12 @@
       "priceKRW": 15460000,
       "category": "탈것",
       "emoji": "🚗",
-      "priceNote": "2027년형 캐스퍼 시작가"
+      "priceNote": "2027년형 캐스퍼 시작가",
+      "i18n": {
+        "en": ["City car", "2027 Hyundai Casper, starting price"],
+        "ja": ["軽自動車1台", "2027年型キャスパーの最低価格"],
+        "zh": ["一辆微型车", "2027 款现代 Casper 起售价"]
+      }
     },
     {
       "id": "avante",
@@ -358,7 +513,12 @@
       "priceKRW": 23980000,
       "category": "탈것",
       "emoji": "🚙",
-      "priceNote": "아반떼 시작가, 2026년 12월 기준"
+      "priceNote": "아반떼 시작가, 2026년 12월 기준",
+      "i18n": {
+        "en": ["Compact sedan", "Hyundai Avante, starting price, December 2026"],
+        "ja": ["コンパクトセダン1台", "アバンテの最低価格、2026年12月時点"],
+        "zh": ["一辆紧凑型轿车", "现代 Avante 起售价，2026年12月"]
+      }
     },
     {
       "id": "grandeur",
@@ -366,7 +526,12 @@
       "priceKRW": 42450000,
       "category": "탈것",
       "emoji": "🚘",
-      "priceNote": "가솔린 2.5 시작가, 2026년 12월 기준"
+      "priceNote": "가솔린 2.5 시작가, 2026년 12월 기준",
+      "i18n": {
+        "en": ["Hyundai Grandeur", "Gasoline 2.5, starting price, December 2026"],
+        "ja": ["グレンジャー", "ガソリン2.5の最低価格、2026年12月時点"],
+        "zh": ["现代雅尊", "汽油 2.5 起售价，2026年12月"]
+      }
     },
     {
       "id": "tesla-model-y",
@@ -374,7 +539,12 @@
       "priceKRW": 49990000,
       "category": "탈것",
       "emoji": "⚡",
-      "priceNote": "프리미엄 RWD, 보조금 받기 전, 2026년 12월 기준"
+      "priceNote": "프리미엄 RWD, 보조금 받기 전, 2026년 12월 기준",
+      "i18n": {
+        "en": ["Tesla Model Y", "Premium RWD before subsidies, December 2026"],
+        "ja": ["テスラ モデルY", "プレミアムRWD、補助金適用前、2026年12月時点"],
+        "zh": ["特斯拉 Model Y", "高级后驱版，未扣补贴，2026年12月"]
+      }
     },
     {
       "id": "porsche-911",
@@ -382,7 +552,12 @@
       "priceKRW": 240700000,
       "category": "탈것",
       "emoji": "🏎️",
-      "priceNote": "2026년형 시작가, 옵션 별도"
+      "priceNote": "2026년형 시작가, 옵션 별도",
+      "i18n": {
+        "en": ["Porsche 911 Carrera GTS", "2026 model, starting price without options"],
+        "ja": ["ポルシェ911 カレラGTS", "2026年型の最低価格、オプション別"],
+        "zh": ["保时捷 911 Carrera GTS", "2026 款起售价，选装另计"]
+      }
     },
     {
       "id": "yacht",
@@ -391,7 +566,12 @@
       "category": "탈것",
       "emoji": "🛥️",
       "priceNote": "사양 편차가 커서 대략치",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Mid-size yacht", "Rough figure, specs vary widely"],
+        "ja": ["中型ヨット", "仕様の差が大きいためおおよその値"],
+        "zh": ["中型游艇", "规格差异大，仅为大概"]
+      }
     },
     {
       "id": "helicopter",
@@ -400,7 +580,12 @@
       "category": "탈것",
       "emoji": "🚁",
       "priceNote": "사양 편차가 커서 대략치",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Small helicopter", "Rough figure, specs vary widely"],
+        "ja": ["小型ヘリコプター", "仕様の差が大きいためおおよその値"],
+        "zh": ["小型直升机", "规格差异大，仅为大概"]
+      }
     },
     {
       "id": "seoul-oneroom-rent",
@@ -408,7 +593,12 @@
       "priceKRW": 700000,
       "category": "부동산/생활",
       "emoji": "🏠",
-      "priceNote": "2026년 10월 평균, 보증금 1,000만원 별도"
+      "priceNote": "2026년 10월 평균, 보증금 1,000만원 별도",
+      "i18n": {
+        "en": ["Seoul studio, monthly rent", "Average, October 2026, plus a ₩10 million deposit"],
+        "ja": ["ソウルのワンルーム家賃", "2026年10月の平均、保証金1,000万ウォン別"],
+        "zh": ["首尔单间月租", "2026年10月平均，另付押金 1,000万韩元"]
+      }
     },
     {
       "id": "seoul-jeonse",
@@ -416,7 +606,12 @@
       "priceKRW": 213710000,
       "category": "부동산/생활",
       "emoji": "🔑",
-      "priceNote": "2026년 10월 평균"
+      "priceNote": "2026년 10월 평균",
+      "i18n": {
+        "en": ["Seoul studio, jeonse deposit", "Average, October 2026"],
+        "ja": ["ソウルのワンルームのチョンセ保証金", "2026年10月の平均"],
+        "zh": ["首尔单间全租押金", "2026年10月平均"]
+      }
     },
     {
       "id": "seoul-apartment",
@@ -424,7 +619,12 @@
       "priceKRW": 1641980000,
       "category": "부동산/생활",
       "emoji": "🏢",
-      "priceNote": "KB부동산, 2026년 11월"
+      "priceNote": "KB부동산, 2026년 11월",
+      "i18n": {
+        "en": ["Average Seoul apartment", "KB Real Estate, November 2026"],
+        "ja": ["ソウルのマンション平均価格", "KB不動産、2026年11月"],
+        "zh": ["首尔公寓均价", "KB 房产，2026年11月"]
+      }
     },
     {
       "id": "gangnam-apartment",
@@ -432,7 +632,12 @@
       "priceKRW": 2718250000,
       "category": "부동산/생활",
       "emoji": "🏙️",
-      "priceNote": "한국부동산원, 2026년 하반기"
+      "priceNote": "한국부동산원, 2026년 하반기",
+      "i18n": {
+        "en": ["Average Gangnam apartment", "Korea Real Estate Board, second half of 2026"],
+        "ja": ["江南区のマンション平均価格", "韓国不動産院、2026年下半期"],
+        "zh": ["江南区公寓均价", "韩国不动产院，2026年下半年"]
+      }
     },
     {
       "id": "tuition",
@@ -440,7 +645,12 @@
       "priceKRW": 4116000,
       "category": "부동산/생활",
       "emoji": "🎓",
-      "priceNote": "2026년 사립대 평균 연 823만원의 절반"
+      "priceNote": "2026년 사립대 평균 연 823만원의 절반",
+      "i18n": {
+        "en": ["Private university, one semester", "Half of the 2026 private average, ₩8.23 million a year"],
+        "ja": ["私立大学の学費1学期", "2026年私立大学平均、年823万ウォンの半額"],
+        "zh": ["私立大学一学期学费", "2026年私立大学平均每年 823万韩元的一半"]
+      }
     },
     {
       "id": "wedding",
@@ -448,7 +658,12 @@
       "priceKRW": 20910000,
       "category": "부동산/생활",
       "emoji": "💒",
-      "priceNote": "예식장과 스드메, 한국소비자원 2025년 12월 조사"
+      "priceNote": "예식장과 스드메, 한국소비자원 2025년 12월 조사",
+      "i18n": {
+        "en": ["Average wedding", "Venue, photos, dress and makeup. Korea Consumer Agency, December 2025"],
+        "ja": ["結婚式の平均費用", "式場、写真、ドレス、メイク。韓国消費者院の2025年12月調査"],
+        "zh": ["婚礼平均费用", "场地、摄影、礼服和化妆，韩国消费者院 2025年12月调查"]
+      }
     },
     {
       "id": "childbirth",
@@ -457,7 +672,12 @@
       "category": "부동산/생활",
       "emoji": "👶",
       "priceNote": "본인부담금 기준 대략치",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Childbirth (natural)", "Rough out-of-pocket cost"],
+        "ja": ["出産費用（自然分娩）", "自己負担分のおおよその値"],
+        "zh": ["分娩费用（顺产）", "自付部分的大概值"]
+      }
     },
     {
       "id": "monthly-grocery",
@@ -465,7 +685,12 @@
       "priceKRW": 1443000,
       "category": "부동산/생활",
       "emoji": "🛒",
-      "priceNote": "외식 포함, 2025년 3분기 가계동향조사"
+      "priceNote": "외식 포함, 2025년 3분기 가계동향조사",
+      "i18n": {
+        "en": ["A month of food for four", "Eating out included, household survey, Q3 2025"],
+        "ja": ["4人家族のひと月の食費", "外食を含む、2025年第3四半期の家計調査"],
+        "zh": ["四口之家一个月伙食费", "含外出就餐，2025年第三季度家庭收支调查"]
+      }
     },
     {
       "id": "health-insurance",
@@ -474,7 +699,12 @@
       "category": "부동산/생활",
       "emoji": "🏥",
       "priceNote": "2026년 평균 본인부담 예상액",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Monthly health insurance, employee", "Expected average share paid by the employee, 2026"],
+        "ja": ["会社員の月の健康保険料", "2026年の平均本人負担見込み額"],
+        "zh": ["上班族每月健康保险费", "2026年个人负担预计平均额"]
+      }
     },
     {
       "id": "gas-bill",
@@ -483,7 +713,12 @@
       "category": "부동산/생활",
       "emoji": "🔥",
       "priceNote": "2026년 2월 추정",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Gas bill for a winter month", "Estimate, February 2026"],
+        "ja": ["冬のひと月のガス代", "2026年2月の推定"],
+        "zh": ["冬季一个月燃气费", "2026年2月估算"]
+      }
     },
     {
       "id": "lotto",
@@ -492,7 +727,12 @@
       "category": "밈/스케일",
       "emoji": "🎰",
       "priceNote": "2026년 한 사람당 평균, 회차마다 크게 다릅니다",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Korean lottery jackpot", "Average per winner in 2026. It varies a lot by draw"],
+        "ja": ["韓国ロト1等の当選金", "2026年の一人当たり平均。回によって大きく違います"],
+        "zh": ["韩国彩票头奖", "2026年人均，每期差别很大"]
+      }
     },
     {
       "id": "son-weekly",
@@ -501,7 +741,12 @@
       "category": "밈/스케일",
       "emoji": "⚽",
       "priceNote": "2026년 보장 연봉 1,115만 달러를 52주로 나눈 값",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Son Heung-min's weekly pay", "Guaranteed 2026 salary of $11.15 million divided by 52 weeks"],
+        "ja": ["ソン・フンミンの週給", "2026年の保証年俸1,115万ドルを52週で割った額"],
+        "zh": ["孙兴慜周薪", "2026年保障年薪 1,115万美元除以 52 周"]
+      }
     },
     {
       "id": "kbo-salary",
@@ -509,7 +754,12 @@
       "priceKRW": 175360000,
       "category": "밈/스케일",
       "emoji": "⚾",
-      "priceNote": "KBO 발표, 2026년"
+      "priceNote": "KBO 발표, 2026년",
+      "i18n": {
+        "en": ["Average Korean baseball salary", "Announced by the KBO, 2026"],
+        "ja": ["韓国プロ野球選手の平均年俸", "KBO発表、2026年"],
+        "zh": ["韩国职棒球员平均年薪", "KBO 公布，2026年"]
+      }
     },
     {
       "id": "kbo-fa",
@@ -517,7 +767,12 @@
       "priceKRW": 30800000000,
       "category": "밈/스케일",
       "emoji": "📈",
-      "priceNote": "구자욱 8년 계약, 2026년 12월"
+      "priceNote": "구자욱 8년 계약, 2026년 12월",
+      "i18n": {
+        "en": ["Biggest Korean baseball free-agent deal", "Koo Ja-wook, 8 years, December 2026"],
+        "ja": ["韓国プロ野球FAの最大契約", "ク・ジャウク、8年契約、2026年12月"],
+        "zh": ["韩国职棒最大 FA 合同", "具滋昱 8 年合同，2026年12月"]
+      }
     },
     {
       "id": "nuriho",
@@ -526,7 +781,12 @@
       "category": "밈/스케일",
       "emoji": "🚀",
       "priceNote": "우주항공청이 밝힌 1회 비용, 약 1,200억원",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["One Nuri rocket launch", "About ₩120 billion per launch, Korea AeroSpace Administration"],
+        "ja": ["ヌリ号ロケットの打ち上げ1回", "宇宙航空庁が公表した1回の費用、約1,200億ウォン"],
+        "zh": ["世界号火箭发射一次", "韩国宇宙航空厅公布，每次约 1,200亿韩元"]
+      }
     },
     {
       "id": "mp-salary",
@@ -534,7 +794,12 @@
       "priceKRW": 160920000,
       "category": "밈/스케일",
       "emoji": "🏛️",
-      "priceNote": "활동비 포함, 2026년"
+      "priceNote": "활동비 포함, 2026년",
+      "i18n": {
+        "en": ["Korean lawmaker's salary", "Allowances included, 2026"],
+        "ja": ["韓国の国会議員の年俸", "活動費を含む、2026年"],
+        "zh": ["韩国国会议员年薪", "含活动经费，2026年"]
+      }
     },
     {
       "id": "president-salary",
@@ -542,7 +807,12 @@
       "priceKRW": 271770000,
       "category": "밈/스케일",
       "emoji": "🎖️",
-      "priceNote": "2026년 공무원 보수규정"
+      "priceNote": "2026년 공무원 보수규정",
+      "i18n": {
+        "en": ["Korean president's salary", "2026 public officials' pay rules"],
+        "ja": ["韓国大統領の年俸", "2026年の公務員報酬規程"],
+        "zh": ["韩国总统年薪", "2026年公务员薪酬规定"]
+      }
     },
     {
       "id": "samsung-cap",
@@ -551,7 +821,12 @@
       "category": "밈/스케일",
       "emoji": "💹",
       "priceNote": "2026년 12월 23일, 매일 바뀝니다",
-      "uncertain": true
+      "uncertain": true,
+      "i18n": {
+        "en": ["Samsung Electronics market cap", "December 23, 2026. It changes daily"],
+        "ja": ["サムスン電子の時価総額", "2026年12月23日。毎日変わります"],
+        "zh": ["三星电子市值", "2026年12月23日，每天变动"]
+      }
     },
     {
       "id": "national-budget",
@@ -559,7 +834,12 @@
       "priceKRW": 825026000000000,
       "category": "밈/스케일",
       "emoji": "🧾",
-      "priceNote": "국회를 통과한 2027년도 예산"
+      "priceNote": "국회를 통과한 2027년도 예산",
+      "i18n": {
+        "en": ["South Korea's yearly budget", "2027 budget passed by the National Assembly"],
+        "ja": ["韓国の1年分の国家予算", "国会を通過した2027年度予算"],
+        "zh": ["韩国一年国家预算", "国会通过的 2027 年度预算"]
+      }
     },
     {
       "id": "americano",
@@ -567,7 +847,12 @@
       "priceKRW": 4700,
       "category": "소소한 것",
       "emoji": "☕",
-      "priceNote": "스타벅스 톨 사이즈, 2026년 기준"
+      "priceNote": "스타벅스 톨 사이즈, 2026년 기준",
+      "i18n": {
+        "en": ["Americano", "Starbucks tall, 2026"],
+        "ja": ["アメリカーノ", "スターバックスのトール、2026年時点"],
+        "zh": ["美式咖啡", "星巴克中杯，2026年"]
+      }
     },
     {
       "id": "subway-fare",
@@ -575,7 +860,12 @@
       "priceKRW": 1550,
       "category": "소소한 것",
       "emoji": "🚇",
-      "priceNote": "수도권 교통카드 기준"
+      "priceNote": "수도권 교통카드 기준",
+      "i18n": {
+        "en": ["Subway fare", "Seoul area, with a transit card"],
+        "ja": ["地下鉄の初乗り運賃", "首都圏、交通カード利用時"],
+        "zh": ["地铁起步价", "首都圈，刷交通卡"]
+      }
     },
     {
       "id": "cigarette",
@@ -583,7 +873,12 @@
       "priceKRW": 4500,
       "category": "소소한 것",
       "emoji": "🚬",
-      "priceNote": "2026년 12월 기준"
+      "priceNote": "2026년 12월 기준",
+      "i18n": {
+        "en": ["Pack of cigarettes", "December 2026"],
+        "ja": ["たばこ1箱", "2026年12月時点"],
+        "zh": ["一包香烟", "2026年12月"]
+      }
     },
     {
       "id": "netflix",
@@ -591,7 +886,12 @@
       "priceKRW": 13500,
       "category": "소소한 것",
       "emoji": "🍿",
-      "priceNote": "광고 없는 스탠다드, 2026년 12월 기준"
+      "priceNote": "광고 없는 스탠다드, 2026년 12월 기준",
+      "i18n": {
+        "en": ["Netflix, one month", "Standard without ads, December 2026"],
+        "ja": ["Netflixの月額料金", "広告なしスタンダード、2026年12月時点"],
+        "zh": ["Netflix 月费", "无广告标准版，2026年12月"]
+      }
     },
     {
       "id": "cup-ramen",
@@ -599,7 +899,12 @@
       "priceKRW": 1500,
       "category": "소소한 것",
       "emoji": "🍜",
-      "priceNote": "편의점 기준"
+      "priceNote": "편의점 기준",
+      "i18n": {
+        "en": ["Cup noodles", "Convenience store price"],
+        "ja": ["カップ麺1個", "コンビニ価格"],
+        "zh": ["一碗杯面", "便利店价格"]
+      }
     },
     {
       "id": "gimbap",
@@ -607,7 +912,12 @@
       "priceKRW": 3923,
       "category": "소소한 것",
       "emoji": "🍙",
-      "priceNote": "서울 평균, 2026년 9월"
+      "priceNote": "서울 평균, 2026년 9월",
+      "i18n": {
+        "en": ["Roll of gimbap", "Seoul average, September 2026"],
+        "ja": ["キンパ1本", "ソウル平均、2026年9月"],
+        "zh": ["一条紫菜包饭", "首尔平均，2026年9月"]
+      }
     },
     {
       "id": "taxi-base",
@@ -615,7 +925,12 @@
       "priceKRW": 4800,
       "category": "소소한 것",
       "emoji": "🚕",
-      "priceNote": "서울 중형 기준"
+      "priceNote": "서울 중형 기준",
+      "i18n": {
+        "en": ["Taxi base fare", "Standard taxi in Seoul"],
+        "ja": ["タクシーの初乗り運賃", "ソウルの中型タクシー"],
+        "zh": ["出租车起步价", "首尔中型出租车"]
+      }
     },
     {
       "id": "movie-ticket",
@@ -623,7 +938,12 @@
       "priceKRW": 15000,
       "category": "소소한 것",
       "emoji": "🎬",
-      "priceNote": "주말 일반관 정가, 2026년 기준"
+      "priceNote": "주말 일반관 정가, 2026년 기준",
+      "i18n": {
+        "en": ["Movie ticket", "Weekend list price, 2026"],
+        "ja": ["映画チケット1枚", "週末の一般館の定価、2026年時点"],
+        "zh": ["一张电影票", "周末普通厅原价，2026年"]
+      }
     },
     {
       "id": "haircut",
@@ -631,7 +951,12 @@
       "priceKRW": 13231,
       "category": "소소한 것",
       "emoji": "💈",
-      "priceNote": "서울 평균, 2026년 6월"
+      "priceNote": "서울 평균, 2026년 6월",
+      "i18n": {
+        "en": ["Men's haircut", "Seoul average, June 2026"],
+        "ja": ["男性カット1回", "ソウル平均、2026年6月"],
+        "zh": ["男士理发一次", "首尔平均，2026年6月"]
+      }
     }
   ]
 }

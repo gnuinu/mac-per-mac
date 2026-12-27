@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { BurgerIcon } from '../icons/BurgerIcon';
 import { HomeLink } from './HomeLink';
 import styles from './Nav.module.css';
+import { t } from '../../i18n';
 
 interface Props {
   /** 오른쪽 끝에 놓을 것. 나라 고르기. */
@@ -9,9 +10,9 @@ interface Props {
 }
 
 const LINKS = [
-  { href: '#story', label: '세는 법' },
-  { href: '#calc', label: '계산하기' },
-  { href: '#world', label: '나라별' },
+  { href: '#story', label: t('세는 법') },
+  { href: '#calc', label: t('계산하기') },
+  { href: '#world', label: t('나라별') },
 ];
 
 /**
@@ -60,11 +61,11 @@ export function Nav({ trailing }: Props) {
     <header className={styles.nav} data-theme={dark ? 'dark' : 'light'}>
       <div className={styles.inner}>
         <HomeLink className={styles.home} />
-        <a href="#top" className={styles.brand} aria-label="빅맥계산기, 맨 위로">
+        <a href="#top" className={styles.brand} aria-label={t('빅맥계산기, 맨 위로')}>
           <BurgerIcon className={styles.mark} />
-          빅맥계산기
+          {t('빅맥계산기')}
         </a>
-        <nav className={styles.links} aria-label="구간">
+        <nav className={styles.links} aria-label={t('구간')}>
           {LINKS.map((link) => (
             <a key={link.href} href={link.href} className={styles.link}>
               {link.label}

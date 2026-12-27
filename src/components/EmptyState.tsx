@@ -4,6 +4,7 @@ import { STAGE_LABELS, type LookupStage } from '../services/priceLookup';
 import { BurgerIcon } from './icons/BurgerIcon';
 import { PileStage } from '../pile/PileStage';
 import styles from './EmptyState.module.css';
+import { t } from '../i18n';
 
 /** 아직 아무것도 안 골랐을 때 대신 보여줄 계산 예시. */
 export interface Example {
@@ -50,10 +51,10 @@ export function EmptyState({ stage, failure, example, onPickExample }: Props) {
         <BurgerIcon className={styles.icon} />
         <p className={styles.title}>
           {failure === 'unpriceable'
-            ? '이건 값을 매기기 어렵네요'
-            : '가격을 못 찾았어요'}
+            ? t('이건 값을 매기기 어렵네요')
+            : t('가격을 못 찾았어요')}
         </p>
-        <p className={styles.hint}>직접 금액을 입력해보세요.</p>
+        <p className={styles.hint}>{t('직접 금액을 입력해보세요.')}</p>
       </div>
     );
   }
@@ -62,9 +63,9 @@ export function EmptyState({ stage, failure, example, onPickExample }: Props) {
     return (
       <div className={styles.wrap}>
         <BurgerIcon className={styles.icon} />
-        <p className={styles.title}>뭘 살지 정해볼까요</p>
+        <p className={styles.title}>{t('뭘 살지 정해볼까요')}</p>
         <p className={styles.hint}>
-          금액을 넣거나 항목을 눌러보세요. 카탈로그에 없는 것도 이름으로 찾아봅니다.
+          {t('금액을 넣거나 항목을 눌러보세요. 카탈로그에 없는 것도 이름으로 찾아봅니다.')}
         </p>
       </div>
     );
@@ -81,16 +82,16 @@ export function EmptyState({ stage, failure, example, onPickExample }: Props) {
     <div className={styles.example}>
       <div className={styles.exampleHead}>
         <p className={styles.exampleFrom}>
-          <strong>{item.name}</strong> {formatWon(item.priceKRW)}이면
+          <strong>{item.name}</strong>{' '}{t('{0}이면', formatWon(item.priceKRW))}
         </p>
-        <p className={`${styles.exampleCount} tnum`}>빅맥 {formatKoreanNumber(result.wholeCount)}개</p>
+        <p className={`${styles.exampleCount} tnum`}>{t('빅맥 {0}개', formatKoreanNumber(result.wholeCount))}</p>
       </div>
       <PileStage count={result.count} />
       <button type="button" className={styles.try} onClick={() => onPickExample(item)}>
-        얼마나 높은지도 보기
+        {t('얼마나 높은지도 보기')}
       </button>
       <p className={styles.hint}>
-        금액을 넣거나 물건을 고르면 여기에 쌓입니다.
+        {t('금액을 넣거나 물건을 고르면 여기에 쌓입니다.')}
       </p>
     </div>
   );

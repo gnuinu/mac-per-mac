@@ -1,4 +1,5 @@
 import type { CatalogItem } from './types';
+import { t } from '../i18n';
 
 /**
  * 같은 돈을 빅맥 말고 다른 일상 단위로도 세어 본다.
@@ -16,14 +17,14 @@ export interface AltUnitSpec {
 }
 
 export const ALT_UNITS: readonly AltUnitSpec[] = [
-  { id: 'americano', counter: '잔' },
-  { id: 'subway-fare', counter: '번' },
-  { id: 'gimbap', counter: '줄' },
-  { id: 'cup-ramen', counter: '개' },
-  { id: 'movie-ticket', counter: '번' },
-  { id: 'netflix', counter: '달' },
-  { id: 'taxi-base', counter: '번' },
-  { id: 'haircut', counter: '번' },
+  { id: 'americano', counter: t('잔#단위') },
+  { id: 'subway-fare', counter: t('번#단위') },
+  { id: 'gimbap', counter: t('줄#단위') },
+  { id: 'cup-ramen', counter: t('개#단위') },
+  { id: 'movie-ticket', counter: t('번#단위') },
+  { id: 'netflix', counter: t('달#단위') },
+  { id: 'taxi-base', counter: t('번#단위') },
+  { id: 'haircut', counter: t('번#단위') },
 ];
 
 export interface AltUnitCount {
