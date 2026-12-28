@@ -19,12 +19,10 @@
   font-size: var(--text-base);
   color: var(--ink-2);
   min-width: 0;
+  flex-wrap: wrap;
 }
 
 .name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-weight: 600;
   color: var(--ink);
 }
@@ -154,4 +152,61 @@
   .wrap {
     gap: var(--space-4);
   }
+}
+
+.keep {
+  flex-shrink: 0;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  color: var(--accent);
+  white-space: nowrap;
+  background: var(--accent-soft);
+  border-radius: var(--r-pill);
+}
+
+.keep[aria-pressed='true'] {
+  color: var(--ink-2);
+  background: var(--paper);
+}
+
+.wageButton {
+  padding: 2px 0;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.wageForm {
+  margin-top: var(--space-2);
+  display: flex;
+  gap: var(--space-2);
+  max-width: 16rem;
+}
+
+/* 16px 아래로 내리면 아이폰이 입력할 때 화면을 확대한다. */
+.wageInput {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 var(--space-3);
+  font-size: 1rem;
+  background: var(--paper);
+  border: 0;
+  border-radius: var(--r-sm);
+}
+
+.wageDone {
+  padding: 0 var(--space-4);
+  font-weight: 600;
+  color: var(--surface-hi);
+  background: var(--accent);
+  border-radius: var(--r-sm);
 }

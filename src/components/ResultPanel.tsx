@@ -12,6 +12,7 @@ import type { BigMacResult } from '../domain/types';
 import type { PriceLookupResult } from '../services/priceLookup';
 import { PileStage } from '../pile/PileStage';
 import { TowerView } from '../tower/TowerView';
+import { WageNote } from './WageNote';
 import { RollingNumber } from './RollingNumber';
 import styles from './ResultPanel.module.css';
 import { t } from '../i18n';
@@ -22,6 +23,11 @@ interface Props {
   bigMacPriceKRW: number;
   result: BigMacResult;
   lookup: PriceLookupResult | null;
+  /** 내 시급. 없으면 고른 기준의 최저시급으로 센다. */
+  wageKRW: number | null;
+  onWage: (wageKRW: number | null) => void;
+  kept: boolean;
+  onKeep: () => void;
 }
 
 const SOURCE_BADGE: Record<PriceLookupResult['source'], string | null> = {
@@ -43,9 +49,13 @@ export function ResultPanel({
   bigMacPriceKRW,
   result,
   lookup,
+  wageKRW,
+  onWage,
+  kept,
+  onKeep,
 }: Props) {
   const height = formatHeight(result.stackHeightCm);
-  const work = formatWorkTime(result.workHours);
+  const work = formatWorkTime(wageKRW === null ? result.workHours : priceKRW / wageKRW);
   const badge = lookup ? SOURCE_BADGE[lookup.source] : null;
   const uncertain = lookup?.confidence === 'estimated';
 
@@ -59,6 +69,12 @@ export function ResultPanel({
           <span className={styles.name}>{subject}</span>
           <span className={`${styles.price} tnum`}>{formatWon(priceKRW)}</span>
         </p>
+        <button type="button" className={styles.keep} aria-pressed={kept} onClick={onKeep}>
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+            <path d={kept ? 'M2.500 7.500l3 3 6-7' : 'M7 2v10M2 7h10'} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {kept ? t('담았어요') : t('담아 두고 견주기')}
+        </button>
         {badge ? (
           <div className={styles.badges}>
             <span className={styles.badge}>{badge}</span>
@@ -112,7 +128,7 @@ export function ResultPanel({
           <dt>{t('벌려면')}</dt>
           <dd className="tnum">{work.text}</dd>
           <dd className={styles.sub}>
-            {work.note ? t('{0}, 최저시급으로', work.note) : t('최저시급으로 일해서')}
+            <WageNote note={work.note} wageKRW={wageKRW} onChange={onWage} />
           </dd>
         </div>
       </dl>

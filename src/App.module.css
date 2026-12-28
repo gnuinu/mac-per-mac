@@ -45,6 +45,11 @@
   .input {
     position: sticky;
     top: calc(var(--nav-h) + var(--space-5));
+    /* 담은 것이 많아 화면보다 길어지면 안에서 굴린다 */
+    max-height: calc(100vh - var(--nav-h) - var(--space-5) * 2);
+    overflow-y: auto;
+    padding: 1px;
+    margin: -1px;
   }
 }
 
@@ -107,6 +112,23 @@
   .chipsGroup .sectionLabel {
     display: none;
   }
+
+  /* 담아 둔 것은 결과 아래로 보낸다. 입력과 결과 사이가 벌어지지 않게. */
+  .input {
+    display: contents;
+  }
+
+  .panel {
+    order: 1;
+  }
+
+  .kept {
+    order: 2;
+  }
+}
+
+.kept:empty {
+  display: none;
 }
 
 /* ── 헤더 오른쪽 ─────────────────────────────────────────── */

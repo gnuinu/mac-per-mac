@@ -142,6 +142,8 @@ export function drawTower(
   sprite: BurgerSprite,
   font: string,
   labels = 1,
+  /** 오른쪽 위에 글 상자가 덮는 자리. 이름표가 그 밑에 깔리지 않게 왼쪽으로 민다. */
+  cover: { left: number; bottom: number } | null = null,
 ): TowerInfo {
   const { scale, x, ground } = cam;
   const seen = ground / scale;
@@ -240,7 +242,8 @@ export function drawTower(
     ctx.globalAlpha = 1;
     const labelY = ground - px - 10;
     const shown = x + art.x * scale > w - 12 ? 0 : clamp((px - 58) / 8) * clamp((labelY - 16) / 26);
-    if (shown > 0) tag(ctx, `${art.name} ${art.tall}`, x + art.x * scale, labelY, light, shown * labels, w, x + burgerWide / 2);
+    const right = cover && labelY - 14 < cover.bottom ? cover.left : w;
+    if (shown > 0) tag(ctx, `${art.name} ${art.tall}`, x + art.x * scale, labelY, light, shown * labels, right, x + burgerWide / 2);
   }
 
   // 탑

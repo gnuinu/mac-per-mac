@@ -5,7 +5,9 @@ import { formatWon } from './domain/format';
 import { bigMacPriceKRW, minimumWageKRW, resolveMarket } from './domain/market';
 import type { CatalogItem, Market } from './domain/types';
 import { altUnitCounts } from './domain/units';
+import { isKept, parseKept, refreshKept, toggleKept, type Kept } from './domain/kept';
 import { usePrices } from './hooks/usePrices';
+import { useStored } from './hooks/useStored';
 import { shareUrl as buildShareUrl, useUrlState } from './hooks/useUrlState';
 import {
   PriceLookupError,
@@ -17,6 +19,7 @@ import { AmountInput } from './components/AmountInput';
 import { AltUnits } from './components/AltUnits';
 import { CatalogSearch } from './components/CatalogSearch';
 import { EmptyState, type Example } from './components/EmptyState';
+import { KeptList } from './components/KeptList';
 import { LangSelect } from './components/LangSelect';
 import { MarketPicker } from './components/MarketPicker';
 import { PresetChips } from './components/PresetChips';
@@ -77,6 +80,12 @@ const INITIAL: State = {
   failure: null,
   marketId: null,
 };
+
+/** 저장해 둔 내 시급. 틀린 값이면 없는 것으로 본다. */
+function parseWage(raw: string | null): number | null {
+  const wage = Number(raw);
+  return Number.isFinite(wage) && wage > 0 ? wage : null;
+}
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
@@ -148,6 +157,8 @@ export default function App() {
   const { data, origin, loading } = usePrices();
   const [state, dispatch] = useReducer(reducer, INITIAL);
   const restored = useRef(false);
+  const [savedKept, setKept] = useStored('macpermac:kept', parseKept);
+  const [wageKRW, setWage] = useStored('macpermac:wage', parseWage);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const market = resolveMarket(data.markets, state.marketId, data.defaultMarketId);
@@ -286,6 +297,26 @@ export default function App() {
         ? t('쇼핑몰 최저가 기준')
         : undefined;
 
+  const kept = useMemo(() => refreshKept(savedKept, data.catalog), [savedKept, data.catalog]);
+  // 링크로 들어온 항목도 이름과 값이 같으면 카탈로그의 그 항목이다
+  const current: Kept | null =
+    state.priceKRW === null
+      ? null
+      : {
+          id: state.pickedId ?? data.catalog.find((c) => c.name === state.subject && c.priceKRW === state.priceKRW)?.id ?? null,
+          name: state.subject,
+          priceKRW: state.priceKRW,
+        };
+
+  function pickKept(item: Kept) {
+    const known = data.catalog.find((entry) => entry.id === item.id);
+    if (known) pick(known);
+    else {
+      dispatch({ type: 'restore', subject: item.name, priceKRW: item.priceKRW });
+      revealPanel();
+    }
+  }
+
   const selectMarket = (picked: Market) =>
     dispatch({ type: 'market', marketId: picked.id });
 
@@ -361,6 +392,17 @@ export default function App() {
                 <p className={styles.sectionLabel}>{t('많이 눌러 보는 것')}</p>
                 <PresetChips items={chips} activeId={state.pickedId} onPick={pick} />
               </div>
+              <div className={styles.kept}>
+                <KeptList
+                  items={kept}
+                  catalog={data.catalog}
+                  bigMacPriceKRW={bigMacPriceKRW(market)}
+                  isShown={(item) => current !== null && isKept([current], item)}
+                  onPick={pickKept}
+                  onRemove={(item) => setKept(toggleKept(kept, item))}
+                  onClear={() => setKept([])}
+                />
+              </div>
             </div>
 
             <div ref={panelRef} className={styles.panel} data-filled={shown !== null}>
@@ -372,6 +414,10 @@ export default function App() {
                     bigMacPriceKRW={bigMacPriceKRW(market)}
                     result={shown.result}
                     lookup={state.lookup}
+                    wageKRW={wageKRW}
+                    onWage={setWage}
+                    kept={current !== null && isKept(kept, current)}
+                    onKeep={() => current && setKept(toggleKept(kept, current))}
                   />
                   <AltUnits
                     units={altUnits}

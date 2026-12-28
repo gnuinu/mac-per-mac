@@ -20,6 +20,7 @@ interface Props {
 /** 버거 한 개 앞에서 출발해 탑 전체가 보일 때까지 물러난다. 옆의 것들은 전부 실제 비율이다. */
 export function TowerView({ stackCm, burgerCm, value, analogy }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const box = useRef<HTMLElement>(null);
   const size = useCanvasSize(ref);
   const sprite = useBurgerSprite();
   const landmarks = useLandmarks(stackCm, false);
@@ -34,8 +35,10 @@ export function TowerView({ stackCm, burgerCm, value, analogy }: Props) {
     const { ctx, w, h } = size;
     const font = canvasFont();
     const scene = { stackCm, burgerCm, night: false };
+    const el = box.current;
+    const cover = el && { left: el.offsetLeft, bottom: el.offsetTop + el.offsetHeight };
     const show = (t: number) =>
-      drawTower(ctx, w, h, scene, cameraAt(t, stackCm, burgerCm, w, h), sprite, font);
+      drawTower(ctx, w, h, scene, cameraAt(t, stackCm, burgerCm, w, h), sprite, font, 1, cover);
 
     setDone(false);
     if (!seen && !reduced) {
@@ -69,7 +72,7 @@ export function TowerView({ stackCm, burgerCm, value, analogy }: Props) {
   return (
     <figure ref={wrap} className={styles.wrap}>
       <canvas ref={ref} className={styles.canvas} role="img" aria-label={t('한 줄로 쌓으면 {0}. {1}', value, analogy)} />
-      <figcaption className={styles.caption} data-done={done}>
+      <figcaption ref={box} className={styles.caption} data-done={done}>
         <span className={styles.label}>{t('한 줄로 쌓으면')}</span>
         <strong className="tnum">{value}</strong>
         <span>{analogy}</span>
